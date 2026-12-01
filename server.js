@@ -197,6 +197,35 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
   return app;
 }
 
+async function checkDatabaseSchema(db) {
+  const checks = [
+    ['Project', ['Industry', 'Approved', 'IsPublic']],
+    ['FacultyAccount', ['AccountID', 'Email', 'NormalizedEmail']],
+    ['PDFCleanup', ['CleanupID', 'PDFBucket', 'PDFPath']]
+  ];
+  for (const [table, columns] of checks) {
+    try {
+      await db.execute(`SELECT ${columns.join(', ')} FROM ${table} LIMIT 0`);
+    } catch (error) {
+      if (error.code === 'ER_BAD_FIELD_ERROR') {
+        // Only echo identifiers from our fixed checks, never arbitrary database diagnostics.
+        const reported = typeof error.sqlMessage === 'string'
+          ? /Unknown column '([^']+)'/.exec(error.sqlMessage)?.[1] : undefined;
+        const missing = columns.find(column => reported === column || reported === `${table}.${column}`);
+        const detail = missing ? `missing column ${table}.${missing}`
+          : `${table} is missing a required column (${columns.join(', ')})`;
+        throw new Error(`MySQL schema is out of date: ${detail}. Follow the existing-database setup in Readme.`);
+      }
+      if (error.code === 'ER_NO_SUCH_TABLE') {
+        throw new Error(`MySQL schema is out of date: missing required table ${table}. Follow the database setup in Readme.`);
+      }
+      const code = typeof error.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(error.code)
+        ? error.code : 'DATABASE_ERROR';
+      throw new Error(`MySQL is not ready (${code}). Check .env and the database setup in Readme.`);
+    }
+  }
+}
+
 async function start() {
   const envFile = path.join(__dirname, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -222,12 +251,10 @@ async function start() {
     database: env.DB_NAME, connectionLimit: 5, charset: 'utf8mb4'
   });
   try {
-    await db.execute('SELECT Industry, Approved, IsPublic FROM Project LIMIT 0');
-    await db.execute('SELECT AccountID, Email, NormalizedEmail FROM FacultyAccount LIMIT 0');
-    await db.execute('SELECT CleanupID, PDFBucket, PDFPath FROM PDFCleanup LIMIT 0');
+    await checkDatabaseSchema(db);
   } catch (error) {
     await db.end();
-    throw new Error(`MySQL is not ready (${error.code}). Check .env and the database setup in Readme.`);
+    throw error;
   }
   const app = createApp({ db, storage: supabase.storage, bucket: env.SUPABASE_BUCKET || 'project-pdfs', auth, trustProxy });
   const server = app.listen(port, () => console.log(`Capstone Street is running at http://localhost:${port}`));
@@ -249,4 +276,4 @@ if (require.main === module) {
   start().catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { createApp };
+module.exports = { createApp, checkDatabaseSchema };

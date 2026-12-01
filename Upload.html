@@ -86,10 +86,15 @@
           <div class="form-group">
             <label for="projectFile">Project PDF <span class="required">*</span></label>
             <div class="file-drop-area">
-              <span class="file-drop-text">Drag &amp; drop your PDF here, or</span>
+              <div class="file-feedback" role="status" aria-atomic="true">
+                <span class="file-check" aria-hidden="true">✓</span>
+                <div>
+                  <span class="file-drop-text">Drag &amp; drop your PDF here</span>
+                  <strong class="file-name-display"></strong>
+                </div>
+              </div>
               <label for="projectFile" class="file-browse-btn">Browse File</label>
               <input type="file" id="projectFile" name="projectFile" accept=".pdf,application/pdf" required aria-describedby="pdfHint">
-              <span class="file-name-display">No file selected</span>
             </div>
             <span class="form-hint" id="pdfHint">One PDF, up to 10 MB.</span>
           </div>

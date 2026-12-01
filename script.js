@@ -4,12 +4,13 @@ if (uploadForm) {
   const fileInput = document.querySelector('#projectFile');
   const fileName = document.querySelector('.file-name-display');
   const dropArea = document.querySelector('.file-drop-area');
+  const filePrompt = dropArea.querySelector('.file-drop-text');
+  const browseLabel = dropArea.querySelector('.file-browse-btn');
   const status = document.querySelector('#uploadStatus');
   const submitButton = uploadForm.querySelector('button[type="submit"]');
 
   function showFile() {
     const file = fileInput.files[0];
-    fileName.textContent = file ? file.name : 'No file selected';
     fileInput.setCustomValidity('');
     status.textContent = '';
     status.className = '';
@@ -20,9 +21,17 @@ if (uploadForm) {
       fileInput.setCustomValidity('The PDF must be 10 MB or smaller.');
     }
 
-    if (!fileInput.validity.valid && file) {
-      status.textContent = fileInput.validationMessage;
-      status.className = 'status-error';
+    fileName.textContent = file ? file.name : '';
+    browseLabel.textContent = file ? 'Change PDF' : 'Browse File';
+    if (!file) {
+      delete dropArea.dataset.state;
+      filePrompt.textContent = 'Drag & drop your PDF here';
+    } else if (fileInput.validity.valid) {
+      dropArea.dataset.state = 'selected';
+      filePrompt.textContent = 'PDF selected';
+    } else {
+      dropArea.dataset.state = 'invalid';
+      filePrompt.textContent = fileInput.validationMessage;
     }
   }
 
@@ -69,6 +78,7 @@ if (uploadForm) {
   renderTeamMembers();
 
   fileInput.addEventListener('change', showFile);
+  showFile();
   fileInput.addEventListener('invalid', () => {
     status.textContent = fileInput.validationMessage;
     status.className = 'status-error';
