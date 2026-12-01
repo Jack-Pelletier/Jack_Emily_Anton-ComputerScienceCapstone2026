@@ -8,7 +8,6 @@
   <title>Projects - Capstone Street</title>
 
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
   <script src="/auth-ui.js" defer></script>
   <script src="project-search.js" defer></script>
   
@@ -53,15 +52,9 @@
 
       <h1>Browse Projects</h1>
 
-      <p>
-        The Projects page allows users to browse and discover capstone
-        projects created by students. Projects can be viewed to learn
-        more about their purpose, development, and results.
-      </p>
-
-      <p>
-        Use the search bar below to search for projects by title,
-        topic, or keyword.
+      <p id="searchHint">
+        Search titles, descriptions, industries, and keywords.
+        Add words to narrow your results.
       </p>
 
 
@@ -73,6 +66,8 @@
           id="projectSearch"
           maxlength="200"
           aria-label="Search projects"
+          aria-describedby="searchHint"
+          aria-controls="projectResults"
           placeholder="Search projects...">
 
         <button type="submit">

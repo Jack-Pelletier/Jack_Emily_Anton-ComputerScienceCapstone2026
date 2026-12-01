@@ -147,105 +147,7 @@ if (uploadForm) {
   });
 }
 
-const searchForm = document.querySelector('#projectSearchForm');
-
-if (searchForm) {
-  const searchInput = document.querySelector('#projectSearch');
-  const searchButton = searchForm.querySelector('button');
-  const results = document.querySelector('#projectResults');
-  const status = document.querySelector('#projectsStatus');
-
-  async function loadProjects() {
-    if (searchButton.disabled) return;
-    searchButton.disabled = true;
-    status.textContent = 'Loading projects…';
-    status.className = '';
-    results.replaceChildren();
-
-    try {
-      const response = await fetch('/api/projects?search=' + encodeURIComponent(searchInput.value.trim()));
-      const projects = await response.json().catch(() => {
-        throw new Error('The server returned an unexpected response. Please try again.');
-      });
-      if (!response.ok) throw new Error(projects.error || 'Projects could not be loaded.');
-
-      for (const project of projects) {
-        const card = document.createElement('article');
-        card.className = 'project-card';
-
-        const title = document.createElement('h3');
-        title.textContent = project.ProjectName;
-        const description = document.createElement('p');
-        description.textContent = project.ProjectDescription;
-        card.append(title, description);
-
-        if (project.Industry) {
-          const industry = document.createElement('p');
-          industry.textContent = 'Industry: ' + project.Industry;
-          card.append(industry);
-        }
-
-        if (project.Keywords) {
-          const keywords = document.createElement('p');
-          keywords.textContent = 'Keywords: ' + project.Keywords;
-          card.append(keywords);
-        }
-
-        if (project.PDFID) {
-          const pdfLink = document.createElement('a');
-          pdfLink.href = '/api/projects/' + encodeURIComponent(project.ProjectID) + '/pdf';
-          pdfLink.textContent = 'View project PDF';
-          pdfLink.target = '_blank';
-          pdfLink.rel = 'noopener';
-          card.append(pdfLink);
-        }
-
-        for (const person of project.Team || []) {
-          const details = [person.name, person.email, person.phone].filter(Boolean);
-          const line = document.createElement('p');
-          line.className = 'team-line';
-          line.append('Team member: ' + details.join(' | '));
-          for (const [label, url] of [['LinkedIn', person.linkedin], ['GitHub', person.github]]) {
-            if (!/^https?:\/\//i.test(url || '')) continue;
-            const link = document.createElement('a');
-            link.href = url;
-            link.textContent = label;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            line.append(' | ', link);
-          }
-          card.append(line);
-        }
-
-        results.append(card);
-      }
-
-      if (projects.length) {
-        status.textContent = projects.length + (projects.length === 1 ? ' project found.' : ' projects found.');
-      } else if (!searchInput.value.trim()) {
-        status.textContent = 'Capstone Street currently has no projects.';
-        status.className = 'status-error';
-      } else {
-        status.textContent = 'No projects match your search.';
-      }
-    } catch (error) {
-      status.textContent = error instanceof TypeError
-        ? 'Could not reach the server. Please try searching again.'
-        : error.message;
-      status.className = 'status-error';
-    } finally {
-      searchButton.disabled = false;
-    }
-  }
-
-  searchForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    loadProjects();
-  });
-
-  loadProjects();
-
-  // Display featured projects on the homepage
+// Display featured projects on the homepage
 const featuredProjectCards = document.querySelectorAll('.featured-project');
 
 if (featuredProjectCards.length > 0) {
@@ -300,12 +202,4 @@ if (featuredProjectCards.length > 0) {
   }
 
   loadFeaturedProjects();
-
-  console.log("Script.js is running");
-
-const featuredCardsTest = document.querySelectorAll('.featured-project');
-
-console.log("Featured project cards found:", featuredCardsTest.length);
-
-}
 }

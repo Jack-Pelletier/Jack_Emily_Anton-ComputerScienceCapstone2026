@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const { DatabaseSync } = require('node:sqlite');
 const { createApp } = require('../server');
 const session = require('express-session');
 
@@ -227,6 +228,7 @@ test('storage failure rolls back and attempts cleanup without exposing provider 
 });
 
 test('public search requests approved public projects with parameterized search and no contact fields', async t => {
+  const search = "maps' OR 1=1 --";
   const keywords = Array.from({ length: 20 }, (_, i) => `Topic ${String(i).padStart(2, '0')} ${'x'.repeat(70)}`);
   const expectedKeywords = keywords.join(', ');
   const project = { ProjectID: 42, ProjectName: 'Street Map', ProjectDescription: 'Mapping', Industry: 'Education', Keywords: [...keywords].reverse(), PDFID: 1 };
@@ -237,43 +239,61 @@ test('public search requests approved public projects with parameterized search 
         assert.deepEqual(values, [42]);
         return [{ StudentID: 1, ProjectID: 42, StudentName: 'Ben', StudentEmail: 'ben@example.com', StudentPhoneNumber: null, WebsiteName: 'GitHub', WebsiteURL: 'https://github.com/ben' }];
       }
-      assert.match(sql, /WHERE p\.Approved = TRUE AND p\.IsPublic = TRUE AND/);
       assert.match(sql, /JSON_ARRAYAGG/);
       assert.doesNotMatch(sql, /StudentInfo|StudentEmail|StudentPhoneNumber|SELECT \*/);
-      assert.deepEqual(values, Array(4).fill("%maps' OR 1=1 --%"));
+      assert.ok(!sql.includes("maps'"));
+      assert.ok(values.some(value => value.includes("maps'")));
       return [project];
     }
   });
-  const response = await request(`/api/projects?search=${encodeURIComponent("maps' OR 1=1 --")}`);
+  const response = await request(`/api/projects?search=${encodeURIComponent(search)}`);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.ok(expectedKeywords.length > 1024);
   assert.deepEqual(await response.json(), [{ ...project, Keywords: expectedKeywords, Team: [{ name: 'Ben', email: 'ben@example.com', phone: '', linkedin: '', github: 'https://github.com/ben' }] }]);
 });
 
-test('public search excludes approved private projects and unapproved public projects', async t => {
-  const projects = [
-    { ProjectID: 42, Approved: true, IsPublic: false, ProjectName: 'Private approved project', Keywords: [] },
-    { ProjectID: 43, Approved: false, IsPublic: true, ProjectName: 'Pending project', Keywords: [] },
-    { ProjectID: 44, Approved: true, IsPublic: true, ProjectName: 'Public approved project', Keywords: [] }
-  ];
+test('public search matches across fields, ranks titles first, and only lists approved public projects', async t => {
+  const database = new DatabaseSync(':memory:');
+  t.after(() => database.close());
+  database.exec(`
+    CREATE TABLE Project (ProjectID INTEGER PRIMARY KEY, ProjectName TEXT, ProjectDescription TEXT,
+                          Industry TEXT, Approved INTEGER, IsPublic INTEGER);
+    CREATE TABLE Keywords (KeywordID INTEGER PRIMARY KEY, KeywordName TEXT);
+    CREATE TABLE ProjectKeywords (ProjectID INTEGER, KeywordID INTEGER);
+    CREATE TABLE ProjectPDF (ProjectID INTEGER, PDFID INTEGER);
+    INSERT INTO Project VALUES
+      (1, 'campus map', '100% coverage', NULL, 1, 1),
+      (2, 'mobile campus maps', 'server_path', NULL, 1, 1),
+      (3, 'campus guide', 'map nearby events', 'education', 1, 1),
+      (4, 'shuttle', 'C:\\routes', 'education', 1, 1),
+      (5, 'campus', '', NULL, 1, 1),
+      (6, 'campus map', '', NULL, 1, 0),
+      (7, 'campus map', '', NULL, 0, 1);
+    INSERT INTO Keywords VALUES (1, 'campus'), (2, 'maps');
+    INSERT INTO ProjectKeywords VALUES (4, 1), (4, 2);
+  `);
   const { request, signIn } = await setup(t, {
     read(sql, values) {
-      if (/FROM StudentInfo/.test(sql)) {
-        assert.deepEqual(values, [44]);
-        return [];
-      }
-      assert.match(sql, /WHERE p\.Approved = TRUE AND p\.IsPublic = TRUE AND/);
-      return projects.filter(project => project.Approved && project.IsPublic)
-        .map(({ Approved, IsPublic, ...project }) => project);
+      if (sql.includes('FROM StudentInfo')) return [];
+      // SQLite returns its JSON aggregate as text. MySQL's driver decodes it.
+      const rows = database.prepare(sql.replace('JSON_ARRAYAGG', 'json_group_array')).all(...values);
+      return rows.map(row => ({ ...row, Keywords: JSON.parse(row.Keywords) }));
     }
   });
-  // The public endpoint stays public-only even when visited by faculty.
-  for (const headers of [{}, await signIn()]) {
-    const response = await request('/api/projects', { headers });
+  async function searchIds(search, headers) {
+    const response = await request(`/api/projects?search=${encodeURIComponent(search)}`, { headers });
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).map(project => project.ProjectID), [44]);
+    return (await response.json()).map(project => project.ProjectID);
   }
+  assert.deepEqual(await searchIds('campus\t  map'), [1, 2, 4, 3]);
+  assert.deepEqual(await searchIds('education campus'), [4, 3]);
+  assert.deepEqual(await searchIds('campus missing'), []);
+  assert.deepEqual(await searchIds('%'), [1]);
+  assert.deepEqual(await searchIds('_'), [2]);
+  assert.deepEqual(await searchIds('\\'), [4]);
+  assert.deepEqual(await searchIds('  '), [5, 4, 3, 2, 1]);
+  assert.deepEqual(await searchIds('campus map', await signIn()), [1, 2, 4, 3]);
 });
 
 test('faculty routes require a faculty session before reading or changing data', async t => {
@@ -362,7 +382,7 @@ test('PDF signing failure returns a readable error and invalid IDs never reach M
 
 test('public pages work while local source and configuration stay inaccessible', async t => {
   const { request } = await setup(t);
-  for (const url of ['/', '/home.html', '/upload.html', '/projects.html', '/about.html', '/style.css', '/script.js', '/auth-ui.js', '/images/CapstoneStreetLogo.png']) {
+  for (const url of ['/', '/home.html', '/upload.html', '/projects.html', '/about.html', '/style.css', '/script.js', '/project-search.js', '/auth-ui.js', '/images/CapstoneStreetLogo.png']) {
     const response = await request(url);
     assert.equal(response.status, 200, url);
     await response.arrayBuffer();

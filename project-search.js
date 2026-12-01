@@ -1,112 +1,110 @@
-// Get search elements
-const projectSearchForm = document.getElementById("projectSearchForm");
-const projectSearchInput = document.getElementById("projectSearch");
-const projectResults = document.getElementById("projectResults");
-const projectsStatus = document.getElementById("projectsStatus");
+const searchForm = document.querySelector('#projectSearchForm');
+const searchInput = document.querySelector('#projectSearch');
+const results = document.querySelector('#projectResults');
+const statusMessage = document.querySelector('#projectsStatus');
+let searchTimer;
+let activeRequest;
 
+function projectCard(project) {
+  const card = document.createElement('article');
+  card.className = 'project-card';
 
-// Search for projects
-async function searchProjects(keyword) {
+  const title = document.createElement('h3');
+  title.textContent = project.ProjectName;
+  const description = document.createElement('p');
+  description.textContent = project.ProjectDescription;
+  card.append(title, description);
 
-    try {
+  if (project.Industry) {
+    const industry = document.createElement('p');
+    industry.textContent = 'Industry: ' + project.Industry;
+    card.append(industry);
+  }
 
-        projectsStatus.textContent = "Searching projects...";
+  if (project.Keywords) {
+    const keywords = document.createElement('p');
+    keywords.textContent = 'Keywords: ' + project.Keywords;
+    card.append(keywords);
+  }
 
-        const response = await fetch(`/api/projects?search=${encodeURIComponent(keyword)}`);
+  if (project.PDFID) {
+    const pdfLink = document.createElement('a');
+    pdfLink.href = '/api/projects/' + encodeURIComponent(project.ProjectID) + '/pdf';
+    pdfLink.textContent = 'View project PDF';
+    pdfLink.target = '_blank';
+    pdfLink.rel = 'noopener';
+    card.append(pdfLink);
+  }
 
-        if (!response.ok) {
-            throw new Error("Failed to retrieve projects");
-        }
-
-        const projects = await response.json();
-
-        displayProjects(projects);
-
-    } catch (error) {
-
-        console.error("Error searching projects:", error);
-
-        projectsStatus.textContent = "An error occurred while searching projects.";
-
+  for (const person of project.Team || []) {
+    const details = [person.name, person.email, person.phone].filter(Boolean);
+    const line = document.createElement('p');
+    line.className = 'team-line';
+    line.append('Team member: ' + details.join(' | '));
+    for (const [label, url] of [['LinkedIn', person.linkedin], ['GitHub', person.github]]) {
+      if (!/^https?:\/\//i.test(url || '')) continue;
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = label;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      line.append(' | ', link);
     }
-
+    card.append(line);
+  }
+  return card;
 }
 
-
-// Display search results
-function displayProjects(projects) {
-
-    projectResults.innerHTML = "";
-
-    if (projects.length === 0) {
-
-        projectsStatus.textContent = "No matching projects found.";
-
-        return;
-
-    }
-
-    projectsStatus.textContent = `${projects.length} project(s) found.`;
-
-    projects.forEach(project => {
-
-        // Create project container
-        const projectCard = document.createElement("div");
-        projectCard.className = "project-card";
-
-        // Project title
-        const projectTitle = document.createElement("h3");
-        projectTitle.textContent = project.ProjectName;
-
-        // Project description
-        const projectDescription = document.createElement("p");
-        projectDescription.textContent = project.ProjectDescription || "";
-
-        // Project industry
-        const projectIndustry = document.createElement("p");
-        projectIndustry.textContent = `Industry: ${project.Industry || "Not specified"}`;
-
-        // Project keywords
-        const projectKeywords = document.createElement("p");
-        projectKeywords.textContent = `Keywords: ${project.Keywords || "None"}`;
-
-        // Project PDF link
-        if (project.PDFID) {
-
-            const projectPDF = document.createElement("a");
-
-            projectPDF.href = `/api/projects/${project.ProjectID}/pdf`;
-            projectPDF.textContent = "View Project PDF";
-            projectPDF.target = "_blank";
-            projectPDF.rel = "noopener noreferrer";
-
-            projectCard.appendChild(projectPDF);
-
-        }
-
-        projectCard.appendChild(projectTitle);
-        projectCard.appendChild(projectDescription);
-        projectCard.appendChild(projectIndustry);
-        projectCard.appendChild(projectKeywords);
-
-        projectResults.appendChild(projectCard);
-
+async function loadProjects(query, signal) {
+  statusMessage.textContent = query ? 'Searching projects…' : 'Loading projects…';
+  statusMessage.className = '';
+  try {
+    const response = await fetch('/api/projects?search=' + encodeURIComponent(query), { signal });
+    const projects = await response.json().catch(() => {
+      throw new Error('The server returned an unexpected response. Please try again.');
     });
+    if (signal.aborted) return;
+    if (!response.ok) throw new Error(projects.error || 'Projects could not be loaded.');
 
+    const cards = document.createDocumentFragment();
+    for (const project of projects) cards.append(projectCard(project));
+    results.replaceChildren(cards);
+
+    if (projects.length) {
+      statusMessage.textContent = projects.length === 1 ? '1 project found.' : projects.length + ' projects found.';
+    } else {
+      statusMessage.textContent = query
+        ? 'No projects match your search. Try fewer words.'
+        : 'Capstone Street currently has no projects.';
+    }
+  } catch (error) {
+    if (signal.aborted) return;
+    results.replaceChildren();
+    statusMessage.textContent = error instanceof TypeError
+      ? 'Could not reach the server. Please try searching again.'
+      : error.message;
+    statusMessage.className = 'status-error';
+  }
 }
 
+function searchProjects(delay = 0) {
+  clearTimeout(searchTimer);
+  activeRequest?.abort();
+  activeRequest = new AbortController();
+  const { signal } = activeRequest;
+  const query = searchInput.value.trim();
 
-// Handle search form submission
-projectSearchForm.addEventListener("submit", function(event) {
+  if (delay && query) {
+    searchTimer = setTimeout(() => loadProjects(query, signal), delay);
+  } else {
+    loadProjects(query, signal);
+  }
+}
 
-    event.preventDefault();
-
-    const keyword = projectSearchInput.value.trim();
-
-    searchProjects(keyword);
-
+searchInput.addEventListener('input', () => searchProjects(300));
+searchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  searchProjects();
 });
 
-
-// Load all approved projects when the page opens
-searchProjects("");
+searchProjects();

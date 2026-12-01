@@ -46,7 +46,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
   // Only these public files are served. The server, SQL, and .env stay private.
   app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'Home.html')));
   for (const file of ['Home.html', 'Projects.html', 'Upload.html', 'About.html', 'style.css', 'script.js', 'auth-ui.js',
-    'admin-dashboard.js']) {
+    'project-search.js', 'admin-dashboard.js']) {
     app.get(`/${file}`, (req, res) => res.sendFile(path.join(__dirname, file)));
   }
   app.get('/AdminDashboard.html', facultyAuth.loadFaculty, facultyAuth.requirePage,
@@ -115,8 +115,22 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
   });
 
   app.get('/api/projects', async (req, res) => {
-    const search = readText(req.query, 'search', 200);
-    const pattern = `%${search}%`;
+    const search = readText(req.query, 'search', 200).replace(/\s+/g, ' ');
+    const terms = search ? [...new Set(search.split(' '))] : [];
+    const filters = ['p.Approved = TRUE', 'p.IsPublic = TRUE'];
+    const values = [];
+    for (const term of terms) {
+      filters.push(`(INSTR(p.ProjectName, ?) > 0 OR INSTR(p.ProjectDescription, ?) > 0
+        OR INSTR(p.Industry, ?) > 0 OR EXISTS (
+          SELECT 1 FROM ProjectKeywords pk JOIN Keywords k ON k.KeywordID = pk.KeywordID
+          WHERE pk.ProjectID = p.ProjectID AND INSTR(k.KeywordName, ?) > 0))`);
+      values.push(term, term, term, term);
+    }
+    let order = 'p.ProjectID DESC';
+    if (search) {
+      order = `CASE WHEN p.ProjectName = ? THEN 0 WHEN INSTR(p.ProjectName, ?) > 0 THEN 1 ELSE 2 END, ${order}`;
+      values.push(search, search);
+    }
     const [projects] = await db.execute(
       `SELECT p.ProjectID, p.ProjectName, p.ProjectDescription, p.Industry,
          (SELECT JSON_ARRAYAGG(k.KeywordName)
@@ -124,11 +138,8 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
           WHERE pk.ProjectID = p.ProjectID) AS Keywords,
          (SELECT MIN(pdf.PDFID) FROM ProjectPDF pdf WHERE pdf.ProjectID = p.ProjectID) AS PDFID
        FROM Project p
-       WHERE p.Approved = TRUE AND p.IsPublic = TRUE AND
-         (p.ProjectName LIKE ? OR p.ProjectDescription LIKE ? OR p.Industry LIKE ? OR EXISTS (
-           SELECT 1 FROM ProjectKeywords pk JOIN Keywords k ON k.KeywordID = pk.KeywordID
-           WHERE pk.ProjectID = p.ProjectID AND k.KeywordName LIKE ?))
-       ORDER BY p.ProjectID DESC`, [pattern, pattern, pattern, pattern]
+       WHERE ${filters.join(' AND ')}
+       ORDER BY ${order}`, values
     );
     for (const project of projects) {
       project.Keywords = (project.Keywords || []).sort((a, b) => a.localeCompare(b)).join(', ');
