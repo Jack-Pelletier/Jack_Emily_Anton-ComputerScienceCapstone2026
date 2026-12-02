@@ -120,70 +120,125 @@ main {
   background-color: #f5f5f5;
 }
 
-/* Featured projects section */
+/* Featured projects section, with the students photo behind it */
 .project-abstracts {
   padding: 40px;
+  min-height: calc(100vh - 140px);
+  background:
+    linear-gradient(rgba(10, 25, 60, 0.55), rgba(10, 25, 60, 0.75)),
+    url('images/cs-students.jpg') center / cover no-repeat;
 }
 
-/* Featured projects title */
+/* Featured projects title, as a full-width banner with yellow lines on each side */
 .project-abstracts h1 {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 -40px 30px;
+  padding: 26px 40px;
+  background-color: rgba(27, 66, 120, 0.82);
+  color: white;
+  font-size: 40px;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
   text-align: center;
-  margin-bottom: 30px;
-  color: #1B2A4A;
-  font-size: 28px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   border-bottom: none;
-  position: relative;
 }
+.project-abstracts h1::before,
 .project-abstracts h1::after {
   content: '';
-  display: block;
-  width: 80px;
-  height: 4px;
+  flex: 0 1 110px;
+  height: 3px;
   background: #FFD100;
-  margin: 10px auto 0;
+  margin: 0;
 }
 
+@media (max-width: 700px) {
+  .project-abstracts h1 {
+    font-size: 26px;
+    gap: 12px;
+  }
+
+  .project-abstracts h1::before,
+  .project-abstracts h1::after {
+    flex-basis: 30px;
+  }
+}
 /* Holds the abstract boxes */
 .abstract-container {
   display: flex;
   justify-content: center;
-  gap: 25px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: nowrap;
+  padding: 30px 0 40px;
 }
 
 /* Removes normal link styling from project boxes */
 .project-link {
   text-decoration: none;
   color: inherit;
+  border-radius: 12px;
+  flex: 1 1 0;
+  max-width: 320px;
+  min-width: 0;
 }
 
 /* Individual project abstract box */
 .abstract-box {
-  width: 300px;
-  min-height: 200px;
+  width: 100%;
+  min-height: 240px;
 
-  border: 2px solid #1B2A4A;
-  border-top: 4px solid #FFD100;
-  border-radius: 4px;
+  border: none;
+  border-top: 5px solid #FFD100;
+  border-radius: 12px;
 
-  padding: 20px;
+  padding: 28px 24px;
   background-color: white;
+  box-shadow: 0 4px 14px rgba(27, 42, 74, 0.12);
 
   box-sizing: border-box;
 
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease, opacity 0.35s ease;
 }
 
-/* Changes project box when mouse is over it */
-.abstract-box:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 16px rgba(27, 42, 74, 0.18);
+/* The card under the mouse (or keyboard focus) steps into the spotlight */
+.abstract-box:hover,
+.project-link:focus-visible .abstract-box {
+  transform: scale(1.08);
+  box-shadow: 0 22px 44px rgba(27, 42, 74, 0.3), 0 0 0 3px rgba(255, 209, 0, 0.55);
+  position: relative;
+  z-index: 2;
 }
 
+/* The other cards fall back into the shadows while one is highlighted */
+.abstract-container:hover .project-link:not(:hover) .abstract-box,
+.abstract-container:focus-within .project-link:not(:focus-visible) .abstract-box {
+  transform: scale(0.95);
+  filter: brightness(0.7) saturate(0.8);
+  opacity: 0.75;
+  box-shadow: 0 2px 6px rgba(27, 42, 74, 0.1);
+}
+
+/* Phones are too narrow for three cards in a row */
+@media (max-width: 700px) {
+  .abstract-container {
+    flex-direction: column;
+  }
+
+  .project-link {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abstract-box {
+    transition: none;
+  }
+}
 /* Project title */
 .abstract-box h2 {
   margin-top: 0;
