@@ -1664,3 +1664,73 @@ body.admin-dialog-open { overflow: hidden; }
   .admin-detail-fields { grid-template-columns: minmax(0, 1fr); }
   .admin-decision-buttons .admin-button { flex: 1; min-width: 0; }
 }
+
+/* Add/remove buttons for optional contact fields */
+.optional-contact-fields {
+  margin-bottom: 14px;
+}
+
+.optional-contact-hint {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #555;
+}
+
+.optional-contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.optional-contact-buttons .add-contact-btn {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1B2A4A;
+  background-color: white;
+  border: 1px solid #1B2A4A;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.optional-contact-buttons .add-contact-btn:hover,
+.optional-contact-buttons .add-contact-btn:focus-visible {
+  background-color: #FFD100;
+}
+
+.optional-contact-buttons .add-contact-btn[hidden],
+.optional-field-row[hidden] {
+  display: none;
+}
+
+.optional-field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.optional-field-row[hidden] {
+  display: none;
+}
+
+.optional-field-row .form-group {
+  flex: 1;
+}
+
+.remove-contact-btn {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #8a1f1f;
+  background: white;
+  border: 1px solid #8a1f1f;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.remove-contact-btn:hover,
+.remove-contact-btn:focus-visible {
+  background-color: #fbeaea;
+}
