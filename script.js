@@ -4,13 +4,12 @@ if (uploadForm) {
   const fileInput = document.querySelector('#projectFile');
   const fileName = document.querySelector('.file-name-display');
   const dropArea = document.querySelector('.file-drop-area');
-  const filePrompt = dropArea.querySelector('.file-drop-text');
-  const browseLabel = dropArea.querySelector('.file-browse-btn');
   const status = document.querySelector('#uploadStatus');
   const submitButton = uploadForm.querySelector('button[type="submit"]');
 
   function showFile() {
     const file = fileInput.files[0];
+    fileName.textContent = file ? file.name : 'No file selected';
     fileInput.setCustomValidity('');
     status.textContent = '';
     status.className = '';
@@ -21,17 +20,9 @@ if (uploadForm) {
       fileInput.setCustomValidity('The PDF must be 10 MB or smaller.');
     }
 
-    fileName.textContent = file ? file.name : '';
-    browseLabel.textContent = file ? 'Change PDF' : 'Browse File';
-    if (!file) {
-      delete dropArea.dataset.state;
-      filePrompt.textContent = 'Drag & drop your PDF here';
-    } else if (fileInput.validity.valid) {
-      dropArea.dataset.state = 'selected';
-      filePrompt.textContent = 'PDF selected';
-    } else {
-      dropArea.dataset.state = 'invalid';
-      filePrompt.textContent = fileInput.validationMessage;
+    if (!fileInput.validity.valid && file) {
+      status.textContent = fileInput.validationMessage;
+      status.className = 'status-error';
     }
   }
 
@@ -58,6 +49,22 @@ if (uploadForm) {
       for (const label of block.querySelectorAll('[data-for]')) {
         label.htmlFor = label.dataset.for + '_' + number;
       }
+
+      // Wire up the optional-field reveal buttons
+      for (const btn of block.querySelectorAll('.add-contact-btn')) {
+        const fieldName = btn.dataset.reveals;
+        const row = block.querySelector(`[data-field-row="${fieldName}"]`);
+        btn.addEventListener('click', () => {
+          row.hidden = false;
+          btn.hidden = true;
+          row.querySelector('input').focus();
+        });
+      }
+
+      // Clear name validation error as the user types
+      const nameInput = block.querySelector('[data-required-name]');
+      nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+
       teamMembers.append(block);
     }
   }
@@ -74,11 +81,28 @@ if (uploadForm) {
     }).filter(Boolean);
   }
 
+  function validateTeamMembers() {
+    for (const block of teamMembers.children) {
+      const nameInput = block.querySelector('[data-required-name]');
+      const otherInputs = Array.from(block.querySelectorAll('[data-field]'))
+        .filter(i => i !== nameInput);
+      const otherFilled = otherInputs.some(i => i.value.trim());
+      const nameFilled = nameInput.value.trim();
+
+      if (otherFilled && !nameFilled) {
+        nameInput.setCustomValidity('Please enter a name for this team member.');
+        nameInput.reportValidity();
+        return false;
+      }
+      nameInput.setCustomValidity('');
+    }
+    return true;
+  }
+
   teamSize.addEventListener('change', renderTeamMembers);
   renderTeamMembers();
 
   fileInput.addEventListener('change', showFile);
-  showFile();
   fileInput.addEventListener('invalid', () => {
     status.textContent = fileInput.validationMessage;
     status.className = 'status-error';
@@ -111,6 +135,7 @@ if (uploadForm) {
   uploadForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitButton.disabled) return;
+    if (!validateTeamMembers()) return;
 
     const formData = new FormData(uploadForm);
     formData.append('contacts', JSON.stringify(readTeamMembers()));
@@ -131,8 +156,7 @@ if (uploadForm) {
 
       uploadForm.reset();
       teamMembers.replaceChildren();
-      renderTeamMembers();
-      showFile();
+      renderTeamMembers();      showFile();
       status.textContent = result.message || 'Your project was submitted for faculty review.';
       status.className = 'status-success';
     } catch (error) {
@@ -147,59 +171,124 @@ if (uploadForm) {
   });
 }
 
-// Display featured projects on the homepage
-const featuredProjectCards = document.querySelectorAll('.featured-project');
+const searchForm = document.querySelector('#projectSearchForm');
 
-if (featuredProjectCards.length > 0) {
+if (searchForm) {
+  const searchInput = document.querySelector('#projectSearch');
+  const searchButton = searchForm.querySelector('button');
+  const results = document.querySelector('#projectResults');
+  const status = document.querySelector('#projectsStatus');
 
-  async function loadFeaturedProjects() {
-
-    try {
-
-      const response = await fetch('/api/projects?search=');
-
-      if (!response.ok) {
-        throw new Error('Failed to retrieve featured projects');
-      }
-
-      const projects = await response.json();
-
-      // Display up to three projects
-      const featuredProjects = projects.slice(0, 3);
-
-      featuredProjectCards.forEach((card, index) => {
-
-        const project = featuredProjects[index];
-
-        const title = card.querySelector('h2');
-        const description = card.querySelector('p');
-
-        if (!project) {
-          title.textContent = '';
-          description.textContent = '';
-          return;
-        }
-
-        // Project title
-        title.textContent = project.ProjectName || '';
-
-        // Project description
-        const fullDescription = project.ProjectDescription || '';
-
-        // Shorten long descriptions
-        description.textContent = fullDescription.length > 120
-          ? fullDescription.substring(0, 120).trimEnd() + '...'
-          : fullDescription;
-
-      });
-
-    } catch (error) {
-
-      console.error('Error loading featured projects:', error);
-
-    }
-
+  // Sample featured projects (see featured-projects.js) that match the search text.
+  function featuredMatches(term) {
+    const needle = term.toLowerCase();
+    return (window.featuredProjects || []).filter(project =>
+      [project.ProjectName, project.ProjectDescription, project.Industry, project.Keywords]
+        .some(text => (text || '').toLowerCase().includes(needle)));
   }
 
-  loadFeaturedProjects();
+  function buildCard(project) {
+    const card = document.createElement('article');
+    card.className = 'project-card';
+
+    if (project.ImageURL) {
+      const image = document.createElement('img');
+      image.className = 'project-card-image';
+      image.src = project.ImageURL;
+      image.alt = project.ProjectName;
+      card.append(image);
+    }
+
+    const title = document.createElement('h3');
+    title.textContent = project.ProjectName;
+    const description = document.createElement('p');
+    description.textContent = project.ProjectDescription;
+    card.append(title, description);
+
+    if (project.Industry) {
+      const industry = document.createElement('p');
+      industry.textContent = 'Industry: ' + project.Industry;
+      card.append(industry);
+    }
+
+    if (project.Keywords) {
+      const keywords = document.createElement('p');
+      keywords.textContent = 'Keywords: ' + project.Keywords;
+      card.append(keywords);
+    }
+
+    const pdfUrl = project.PDFURL ||
+      (project.PDFID ? '/api/projects/' + encodeURIComponent(project.ProjectID) + '/pdf' : '');
+    if (pdfUrl) {
+      const pdfLink = document.createElement('a');
+      pdfLink.href = pdfUrl;
+      pdfLink.textContent = 'View project PDF';
+      pdfLink.target = '_blank';
+      pdfLink.rel = 'noopener';
+      card.append(pdfLink);
+    }
+
+    for (const person of project.Team || []) {
+      const details = [person.name, person.email, person.phone].filter(Boolean);
+      const line = document.createElement('p');
+      line.className = 'team-line';
+      line.append('Team member: ' + details.join(' | '));
+      for (const [label, url] of [['LinkedIn', person.linkedin], ['GitHub', person.github]]) {
+        if (!/^https?:\/\//i.test(url || '')) continue;
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = label;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        line.append(' | ', link);
+      }
+      card.append(line);
+    }
+
+    return card;
+  }
+
+  async function loadProjects() {
+    if (searchButton.disabled) return;
+    searchButton.disabled = true;
+    status.textContent = 'Loading projects…';
+    status.className = '';
+    results.replaceChildren();
+
+    try {
+      const response = await fetch('/api/projects?search=' + encodeURIComponent(searchInput.value.trim()));
+      const projects = await response.json().catch(() => {
+        throw new Error('The server returned an unexpected response. Please try again.');
+      });
+      if (!response.ok) throw new Error(projects.error || 'Projects could not be loaded.');
+
+      const shown = [...featuredMatches(searchInput.value.trim()), ...projects];
+      for (const project of shown) results.append(buildCard(project));
+
+      if (shown.length) {
+        status.textContent = shown.length + (shown.length === 1 ? ' project found.' : ' projects found.');
+      } else if (!searchInput.value.trim()) {
+        status.textContent = 'Capstone Street currently has no projects.';
+        status.className = 'status-error';
+      } else {
+        status.textContent = 'No projects match your search.';
+      }
+    } catch (error) {
+      // Sample featured projects still show when the database cannot be reached.
+      for (const project of featuredMatches(searchInput.value.trim())) results.append(buildCard(project));
+      status.textContent = error instanceof TypeError
+        ? 'Could not reach the server. Please try searching again.'
+        : error.message;
+      status.className = 'status-error';
+    } finally {
+      searchButton.disabled = false;
+    }
+  }
+
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    loadProjects();
+  });
+
+  loadProjects();
 }
