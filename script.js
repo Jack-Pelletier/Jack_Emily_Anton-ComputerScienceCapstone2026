@@ -59,6 +59,22 @@ if (uploadForm) {
           btn.hidden = true;
           row.querySelector('input').focus();
         });
+
+        // Remove button: clears and hides the field, and brings back its "+" button
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-contact-btn';
+        removeBtn.textContent = 'Remove';
+        removeBtn.setAttribute('aria-label', 'Remove ' + btn.textContent.replace('+', '').trim());
+        removeBtn.addEventListener('click', () => {
+          const input = row.querySelector('input');
+          input.value = '';
+          input.setCustomValidity('');
+          row.hidden = true;
+          btn.hidden = false;
+          btn.focus();
+        });
+        row.append(removeBtn);
       }
 
       // Clear name validation error as the user types
