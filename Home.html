@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="/auth-ui.js" defer></script>
   <script src="/script.js" defer></script>
+  <script src="carousel.js" defer></script>
 </head>
 
 <body>
@@ -52,7 +53,10 @@
 
       <h1>Featured Projects</h1>
 
-      <div class="abstract-container">
+      <div class="abstract-container" role="group" aria-roledescription="carousel" aria-label="Featured projects">
+
+        <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous project">&#8249;</button>
+        <button type="button" class="carousel-arrow carousel-next" aria-label="Next project">&#8250;</button>
 
         <!-- PROJECT 1 -->
         <a href="projects.html" class="project-link">
@@ -71,6 +75,38 @@
         </a>
 
         <!-- PROJECT 3 -->
+        <a href="projects.html" class="project-link">
+          <div class="abstract-box featured-project">
+            <h2>Project Title</h2>
+            <p></p>
+          </div>
+        </a>
+
+        <!-- PROJECT 4 -->
+        <a href="projects.html" class="project-link">
+          <div class="abstract-box featured-project">
+            <h2>Project Title</h2>
+            <p></p>
+          </div>
+        </a>
+
+        <!-- PROJECT 5 -->
+        <a href="projects.html" class="project-link">
+          <div class="abstract-box featured-project">
+            <h2>Project Title</h2>
+            <p></p>
+          </div>
+        </a>
+
+        <!-- PROJECT 6 -->
+        <a href="projects.html" class="project-link">
+          <div class="abstract-box featured-project">
+            <h2>Project Title</h2>
+            <p></p>
+          </div>
+        </a>
+
+        <!-- PROJECT 7 -->
         <a href="projects.html" class="project-link">
           <div class="abstract-box featured-project">
             <h2>Project Title</h2>
