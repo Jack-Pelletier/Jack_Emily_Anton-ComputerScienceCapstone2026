@@ -166,24 +166,34 @@ main {
     flex-basis: 30px;
   }
 }
-/* Holds the abstract boxes */
+/* Rotating gallery: the cards sit on top of each other and slide around the center one */
 .abstract-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 32px;
-  flex-wrap: nowrap;
-  padding: 30px 0 40px;
+  --step: clamp(100px, 13.5vw, 175px);
+  position: relative;
+  height: 380px;
+  margin: 10px auto 30px;
+  overflow: hidden;
 }
 
-/* Removes normal link styling from project boxes */
+/* Removes normal link styling from project boxes and places each one by its distance from the center */
 .project-link {
+  --offset: 0;
+  --abs: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 320px;
+  max-width: 80vw;
   text-decoration: none;
   color: inherit;
   border-radius: 12px;
-  flex: 1 1 0;
-  max-width: 320px;
-  min-width: 0;
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--offset) * var(--step)))
+    scale(calc(1.1 - var(--abs) * 0.22));
+  z-index: calc(10 - var(--abs));
+  filter: brightness(calc(1 - var(--abs) * 0.18));
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1), filter 0.6s ease, opacity 0.4s ease;
 }
 
 /* Individual project abstract box */
@@ -202,44 +212,76 @@ main {
   box-sizing: border-box;
 
   cursor: pointer;
-  transition: transform 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease, opacity 0.35s ease;
+  transition: box-shadow 0.35s ease;
 }
 
-/* The card under the mouse (or keyboard focus) steps into the spotlight */
-.abstract-box:hover,
+/* The center card gets the spotlight */
+.project-link[data-abs="0"] .abstract-box,
 .project-link:focus-visible .abstract-box {
-  transform: scale(1.08);
   box-shadow: 0 22px 44px rgba(27, 42, 74, 0.3), 0 0 0 3px rgba(255, 209, 0, 0.55);
-  position: relative;
-  z-index: 2;
 }
 
-/* The other cards fall back into the shadows while one is highlighted */
-.abstract-container:hover .project-link:not(:hover) .abstract-box,
-.abstract-container:focus-within .project-link:not(:focus-visible) .abstract-box {
-  transform: scale(0.95);
-  filter: brightness(0.7) saturate(0.8);
-  opacity: 0.75;
-  box-shadow: 0 2px 6px rgba(27, 42, 74, 0.1);
+.project-link:hover {
+  filter: brightness(1);
 }
 
-/* Phones are too narrow for three cards in a row */
+/* Arrow buttons on each side of the gallery */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #FFD100;
+  border-radius: 50%;
+  background-color: rgba(27, 66, 120, 0.82);
+  color: white;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.carousel-arrow:hover,
+.carousel-arrow:focus-visible {
+  background-color: #FFD100;
+  color: #1B2A4A;
+}
+
+.carousel-prev {
+  left: 8px;
+}
+
+.carousel-next {
+  right: 8px;
+}
+
+/* Phones get a tighter stack so all seven cards still fit */
 @media (max-width: 700px) {
   .abstract-container {
-    flex-direction: column;
+    --step: 12vw;
+    height: 340px;
   }
 
   .project-link {
-    width: 100%;
+    width: 60vw;
+  }
+
+  .carousel-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .abstract-box {
+  .project-link,
+  .abstract-box,
+  .carousel-arrow {
     transition: none;
   }
-}
-/* Project title */
+}/* Project title */
 .abstract-box h2 {
   margin-top: 0;
   font-size: 20px;
