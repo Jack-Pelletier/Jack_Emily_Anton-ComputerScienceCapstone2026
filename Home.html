@@ -10,7 +10,6 @@
 
   <link rel="stylesheet" href="style.css">
   <script src="/auth-ui.js" defer></script>
-  <script src="/script.js" defer></script>
   <script src="carousel.js" defer></script>
 </head>
 
@@ -53,69 +52,14 @@
 
       <h1>Featured Projects</h1>
 
-      <div class="abstract-container" role="group" aria-roledescription="carousel" aria-label="Featured projects">
-
-        <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous project">&#8249;</button>
-        <button type="button" class="carousel-arrow carousel-next" aria-label="Next project">&#8250;</button>
-
-        <!-- PROJECT 1 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
-        <!-- PROJECT 2 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
-        <!-- PROJECT 3 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
-        <!-- PROJECT 4 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
-        <!-- PROJECT 5 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
-        <!-- PROJECT 6 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
-        <!-- PROJECT 7 -->
-        <a href="projects.html" class="project-link">
-          <div class="abstract-box featured-project">
-            <h2>Project Title</h2>
-            <p></p>
-          </div>
-        </a>
-
+      <div class="abstract-container" role="group" aria-roledescription="carousel" aria-label="Featured projects" hidden>
+        <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous project" hidden>&#8249;</button>
+        <button type="button" class="carousel-arrow carousel-next" aria-label="Next project" hidden>&#8250;</button>
       </div>
 
+      <p id="featuredStatus" class="featured-status" role="status"></p>
+      <noscript><p class="featured-status">Enable JavaScript to see featured projects.</p></noscript>
+      <a class="browse-projects-link" href="/Projects.html">Browse all projects</a>
     </section>
 
   </main>

@@ -1,13 +1,41 @@
-// Rotating gallery on the home page. The card at `current` sits in the middle
-// and the others are placed around it by how far they are from it.
 (function () {
   const gallery = document.querySelector('.abstract-container');
   if (!gallery) return;
 
-  const cards = Array.from(gallery.querySelectorAll('.project-link'));
+  const status = document.getElementById('featuredStatus');
   const prevButton = gallery.querySelector('.carousel-prev');
   const nextButton = gallery.querySelector('.carousel-next');
-  let current = Math.floor(cards.length / 2);
+  let cards = [];
+  let current = 0;
+
+  function projectCard(project, index) {
+    const link = document.createElement('a');
+    link.className = 'project-link';
+    link.href = '/Projects.html#project-' + encodeURIComponent(project.ProjectID);
+
+    const box = document.createElement('div');
+    box.className = 'abstract-box';
+    const title = document.createElement('h2');
+    title.id = 'featured-title-' + project.ProjectID;
+    title.textContent = project.ProjectName;
+    link.setAttribute('aria-labelledby', title.id);
+    const description = document.createElement('p');
+    description.textContent = project.ProjectDescription;
+    const action = document.createElement('span');
+    action.className = 'featured-action';
+    action.textContent = 'View project →';
+    box.append(title, description, action);
+    link.append(box);
+
+    // Select a side card first; the centered card opens its project.
+    link.addEventListener('click', event => {
+      if (index === current || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      current = index;
+      render();
+    });
+    return link;
+  }
 
   // Shortest signed distance from the center card, so the gallery wraps around
   function offsetFor(index) {
@@ -42,7 +70,9 @@
         card.style.opacity = '';
       }
     });
+    status.textContent = cards.length > 1 ? `Project ${current + 1} of ${cards.length}` : '';
   }
+
   function move(step) {
     current = (current + step + cards.length) % cards.length;
     render();
@@ -51,25 +81,34 @@
   prevButton.addEventListener('click', () => move(-1));
   nextButton.addEventListener('click', () => move(1));
 
-  // Clicking a side card brings it to the center. Clicking the center card opens it.
-  cards.forEach((card, index) => {
-    card.addEventListener('click', event => {
-      if (index === current) return;
-      event.preventDefault();
-      current = index;
-      render();
-    });
-  });
-
   gallery.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      move(-1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      move(1);
-    }
+    if (cards.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const cardFocused = event.target.closest('.project-link');
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+    if (cardFocused) cards[current].focus({ preventScroll: true });
   });
 
-  render();
+  async function loadProjects() {
+    status.textContent = 'Loading featured projects…';
+    try {
+      const response = await fetch('/api/projects/featured');
+      if (!response.ok) throw new Error('Featured projects unavailable');
+      const projects = await response.json();
+      if (projects.length === 0) {
+        status.textContent = 'No projects have been published yet.';
+        return;
+      }
+      cards = projects.map(projectCard);
+      gallery.append(...cards);
+      prevButton.hidden = cards.length < 2;
+      nextButton.hidden = cards.length < 2;
+      render();
+      gallery.hidden = false;
+    } catch {
+      status.textContent = 'Featured projects could not be loaded. Please try again later.';
+    }
+  }
+
+  loadProjects();
 })();

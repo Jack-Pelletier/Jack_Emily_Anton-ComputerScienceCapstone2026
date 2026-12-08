@@ -13,6 +13,8 @@ const { installAdminUserRoutes } = require('./admin-users');
 const { installAdminProjectRoutes } = require('./admin-projects');
 const { startPdfCleanup } = require('./pdf-cleanup');
 
+const publicProjectFilter = 'p.Approved = TRUE AND p.IsPublic = TRUE';
+
 // Passing the clients in also lets the tests run without a live database or bucket.
 function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustProxy = false }) {
   const app = express();
@@ -114,10 +116,18 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     res.status(201).json({ projectId: savedId, message: 'Project submitted for faculty review.' });
   });
 
+  app.get('/api/projects/featured', async (req, res) => {
+    const [projects] = await db.execute(
+      `SELECT p.ProjectID, p.ProjectName, p.ProjectDescription FROM Project p
+       WHERE ${publicProjectFilter} ORDER BY p.ProjectID DESC LIMIT 7`
+    );
+    res.json(projects);
+  });
+
   app.get('/api/projects', async (req, res) => {
     const search = readText(req.query, 'search', 200).replace(/\s+/g, ' ');
     const terms = search ? [...new Set(search.split(' '))] : [];
-    const filters = ['p.Approved = TRUE', 'p.IsPublic = TRUE'];
+    const filters = [publicProjectFilter];
     const values = [];
     for (const term of terms) {
       filters.push(`(INSTR(p.ProjectName, ?) > 0 OR INSTR(p.ProjectDescription, ?) > 0
@@ -172,7 +182,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     const [files] = await db.execute(
       `SELECT pdf.PDFBucket, pdf.PDFPath FROM ProjectPDF pdf
        JOIN Project p ON p.ProjectID = pdf.ProjectID
-       WHERE p.ProjectID = ? AND ((p.Approved = TRUE AND p.IsPublic = TRUE) OR ? = TRUE)
+       WHERE p.ProjectID = ? AND ((${publicProjectFilter}) OR ? = TRUE)
        ORDER BY pdf.PDFID LIMIT 1`, [projectId(req.params.id), Boolean(req.faculty)]
     );
     if (!files.length) return res.status(404).json({ error: 'PDF not found.' });

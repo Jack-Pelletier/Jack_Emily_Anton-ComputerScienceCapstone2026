@@ -227,6 +227,30 @@ test('storage failure rolls back and attempts cleanup without exposing provider 
   assert.equal(calls.queries.some(query => query.sql.includes('INSERT INTO ProjectPDF')), false);
 });
 
+test('featured projects return the seven newest approved public project summaries', async t => {
+  const database = new DatabaseSync(':memory:');
+  t.after(() => database.close());
+  database.exec(`CREATE TABLE Project (ProjectID INTEGER PRIMARY KEY, ProjectName TEXT,
+    ProjectDescription TEXT, Approved INTEGER, IsPublic INTEGER)`);
+  const { request } = await setup(t, { read: sql => database.prepare(sql).all() });
+  const empty = await request('/api/projects/featured');
+  assert.equal(empty.status, 200);
+  assert.deepEqual(await empty.json(), []);
+
+  const insert = database.prepare('INSERT INTO Project VALUES (?, ?, ?, ?, ?)');
+  for (let id = 1; id <= 8; id++) {
+    insert.run(id, `Project ${id}`, `Abstract ${id}`, 1, 1);
+  }
+  insert.run(9, 'Private project', 'Private abstract', 1, 0);
+  insert.run(10, 'Pending project', 'Pending abstract', 0, 1);
+
+  const response = await request('/api/projects/featured');
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), [8, 7, 6, 5, 4, 3, 2].map(id => ({
+    ProjectID: id, ProjectName: `Project ${id}`, ProjectDescription: `Abstract ${id}`
+  })));
+});
+
 test('public search requests approved public projects with parameterized search and no contact fields', async t => {
   const search = "maps' OR 1=1 --";
   const keywords = Array.from({ length: 20 }, (_, i) => `Topic ${String(i).padStart(2, '0')} ${'x'.repeat(70)}`);

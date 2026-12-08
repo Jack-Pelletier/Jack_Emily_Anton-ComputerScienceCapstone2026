@@ -8,8 +8,12 @@ let activeRequest;
 function projectCard(project) {
   const card = document.createElement('article');
   card.className = 'project-card';
+  card.id = 'project-' + project.ProjectID;
+  card.tabIndex = -1;
 
   const title = document.createElement('h3');
+  title.id = card.id + '-title';
+  card.setAttribute('aria-labelledby', title.id);
   title.textContent = project.ProjectName;
   const description = document.createElement('p');
   description.textContent = project.ProjectDescription;
@@ -55,7 +59,7 @@ function projectCard(project) {
   return card;
 }
 
-async function loadProjects(query, signal) {
+async function loadProjects(query, signal, targetId) {
   statusMessage.textContent = query ? 'Searching projects…' : 'Loading projects…';
   statusMessage.className = '';
   try {
@@ -77,6 +81,9 @@ async function loadProjects(query, signal) {
         ? 'No projects match your search. Try fewer words.'
         : 'Capstone Street currently has no projects.';
     }
+    if (targetId && document.activeElement === document.body) {
+      document.getElementById(targetId)?.focus();
+    }
   } catch (error) {
     if (signal.aborted) return;
     results.replaceChildren();
@@ -87,7 +94,7 @@ async function loadProjects(query, signal) {
   }
 }
 
-function searchProjects(delay = 0) {
+function searchProjects(delay = 0, targetId) {
   clearTimeout(searchTimer);
   activeRequest?.abort();
   activeRequest = new AbortController();
@@ -97,7 +104,7 @@ function searchProjects(delay = 0) {
   if (delay && query) {
     searchTimer = setTimeout(() => loadProjects(query, signal), delay);
   } else {
-    loadProjects(query, signal);
+    loadProjects(query, signal, targetId);
   }
 }
 
@@ -107,4 +114,5 @@ searchForm.addEventListener('submit', event => {
   searchProjects();
 });
 
-searchProjects();
+const initialProject = /^#(project-[1-9]\d*)$/.exec(window.location.hash);
+searchProjects(0, initialProject?.[1]);

@@ -171,8 +171,29 @@ main {
   --step: clamp(100px, 13.5vw, 175px);
   position: relative;
   height: 380px;
-  margin: 10px auto 30px;
+  margin: 10px auto;
   overflow: hidden;
+}
+
+.featured-status {
+  margin: 0 auto 16px;
+  text-align: center;
+  color: white;
+}
+
+.featured-status:empty {
+  margin: 0;
+}
+
+.browse-projects-link {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: white;
+  color: #1B2A4A;
+  font-weight: bold;
 }
 
 /* Removes normal link styling from project boxes and places each one by its distance from the center */
@@ -198,8 +219,11 @@ main {
 
 /* Individual project abstract box */
 .abstract-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: 100%;
-  min-height: 240px;
+  height: 250px;
 
   border: none;
   border-top: 5px solid #FFD100;
@@ -213,6 +237,14 @@ main {
 
   cursor: pointer;
   transition: box-shadow 0.35s ease;
+}
+
+.featured-action {
+  margin-top: auto;
+  color: #1b4278;
+  font-size: 15px;
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 /* The center card gets the spotlight */
@@ -257,21 +289,38 @@ main {
   right: 8px;
 }
 
-/* Phones get a tighter stack so all seven cards still fit */
+/* On phones the arrows sit below the cards so the centered link stays clear. */
 @media (max-width: 700px) {
   .abstract-container {
     --step: 12vw;
     height: 340px;
+    margin-inline: -32px;
   }
 
   .project-link {
-    width: 60vw;
+    top: calc(50% - 20px);
+    width: clamp(208px, 60vw, 320px);
+  }
+
+  .abstract-box {
+    padding: 20px 18px;
   }
 
   .carousel-arrow {
-    width: 40px;
-    height: 40px;
+    top: auto;
+    bottom: 0;
+    width: 44px;
+    height: 44px;
     font-size: 22px;
+    transform: none;
+  }
+
+  .carousel-prev {
+    left: calc(50% - 54px);
+  }
+
+  .carousel-next {
+    right: calc(50% - 54px);
   }
 }
 
@@ -281,15 +330,26 @@ main {
   .carousel-arrow {
     transition: none;
   }
-}/* Project title */
+}
+
+.abstract-box h2,
+.abstract-box p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
 .abstract-box h2 {
-  margin-top: 0;
+  -webkit-line-clamp: 2;
   font-size: 20px;
+  line-height: 1.2;
   color: #1B2A4A;
 }
 
-/* Project abstract text */
 .abstract-box p {
+  -webkit-line-clamp: 4;
   font-size: 15px;
   line-height: 1.5;
 }
