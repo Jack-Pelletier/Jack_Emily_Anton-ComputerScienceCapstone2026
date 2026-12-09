@@ -102,12 +102,13 @@
 
 
         <!-- TEAM / CONTACT INFORMATION -->
-        <fieldset class="upload-fieldset">
+        <fieldset class="upload-fieldset" aria-describedby="teamHint">
 
-          <legend>Team information <span class="optional-label">(Optional)</span></legend>
+          <legend>Team information</legend>
 
-          <p class="fieldset-note">
-            You can leave this section blank. If you add contact details for someone, include their name.
+          <p class="fieldset-note" id="teamHint">
+            Enter at least one team member’s full name. You can leave other members blank.
+            Contact details are optional. If you add them for someone, include that person’s name.
             Their details appear on the project page unless they choose to stay anonymous.
             Faculty can see submitted details during review.
           </p>
@@ -125,9 +126,9 @@
         <template id="teamMemberTemplate">
           <div class="team-member">
             <h3 class="team-member-title"></h3>
-            <!-- A name is required when contact details are provided -->
+            <!-- At least one team member must be named, as must anyone with contact details. -->
             <div class="form-group">
-              <label data-for="contactName">Full name</label>
+              <label data-for="contactName">Full name <span class="required" data-name-marker aria-hidden="true">*</span></label>
               <input type="text" data-field="contactName" maxlength="150" placeholder="Name" data-required-name>
             </div>
 

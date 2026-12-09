@@ -578,6 +578,15 @@ footer nav a {
   gap: clamp(32px, 7vw, 96px);
 }
 
+.upload-intro h1 {
+  letter-spacing: -0.012em;
+  line-height: 1.12;
+}
+
+.upload-intro > p {
+  margin-top: clamp(22px, 2.5vw, 28px);
+}
+
 .upload-intro .upload-requirements,
 .form-hint,
 .fieldset-note {
@@ -607,12 +616,6 @@ footer nav a {
   width: 100%;
   padding: 18px 0 0;
   border-top: 1px solid var(--rule);
-}
-
-.optional-label {
-  font: 400 0.875rem/1.5 system-ui, sans-serif;
-  letter-spacing: normal;
-  color: var(--muted);
 }
 
 .fieldset-note {
@@ -893,24 +896,15 @@ button:disabled {
   letter-spacing: -0.025em;
 }
 
-.project-preview,
-.project-card details p,
-.project-team {
+.project-preview {
   max-width: 72ch;
   color: var(--muted);
   line-height: 1.6;
-}
-
-.project-preview {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin-top: 0.55rem;
-}
-
-.project-card:has(details[open]) .project-preview {
-  display: none;
 }
 
 .project-card .project-pdf {
@@ -920,7 +914,8 @@ button:disabled {
 }
 
 .project-card a,
-.project-card summary {
+.project-dialog a,
+.project-details-button {
   color: var(--navy);
   font-size: 0.94rem;
   font-weight: 600;
@@ -929,35 +924,97 @@ button:disabled {
 }
 
 .project-card a:hover,
-.project-card summary:hover {
+.project-dialog a:hover,
+.project-details-button:hover {
   text-decoration-thickness: 2px;
 }
 
-.project-card details {
-  grid-column: 1 / -1;
-  margin-top: 0.8rem;
-}
-
-.project-card summary {
+.project-details-button {
   width: fit-content;
-  padding-block: 0.3rem;
+  margin-top: 0.8rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
   cursor: pointer;
 }
 
-.project-card details p,
-.project-team {
-  margin: 0;
+.project-dialog {
+  box-sizing: border-box;
+  width: min(40rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 3px solid #2868a6;
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 14px 48px rgb(15 33 52 / 24%);
+  overflow-wrap: anywhere;
 }
 
-.project-card details .project-abstract {
-  margin-top: 0.65rem;
+.project-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-dialog::backdrop {
+  background: rgb(15 33 52 / 55%);
+}
+
+.project-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.project-dialog h2 {
+  margin: 0;
+  align-self: center;
+  font: 500 clamp(1.45rem, 4vw, 2rem)/1.2 var(--reading-serif);
+}
+
+.project-dialog-close {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--navy);
+  background: white;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.project-dialog-close:hover {
+  background: #edf3fa;
+}
+
+.project-dialog-content {
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  line-height: 1.6;
+}
+
+.project-dialog-content h3 {
+  margin: 0 0 0.25rem;
+  color: var(--navy);
+  font-size: 1rem;
+}
+
+.project-dialog-content p,
+.project-team {
+  margin: 0 0 1rem;
+}
+
+.project-dialog-content p {
   white-space: pre-wrap;
 }
 
-.project-card details h3 {
-  margin: 1.1rem 0 0.25rem;
-  color: var(--ink);
-  font-size: 0.94rem;
+.project-dialog-content > :last-child {
+  margin-bottom: 0;
 }
 
 .project-team {

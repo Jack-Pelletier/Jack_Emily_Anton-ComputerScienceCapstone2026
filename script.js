@@ -72,17 +72,15 @@ if (uploadForm) {
           input.setCustomValidity('');
           row.hidden = true;
           btn.hidden = false;
+          updateTeamNameValidity();
           btn.focus();
         });
         row.append(removeBtn);
       }
 
-      // Clear name validation error as the user types
-      const nameInput = block.querySelector('[data-required-name]');
-      nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
-
       teamMembers.append(block);
     }
+    updateTeamNameValidity();
   }
 
   function readTeamMembers() {
@@ -97,24 +95,33 @@ if (uploadForm) {
     }).filter(Boolean);
   }
 
-  function validateTeamMembers() {
+  function updateTeamNameValidity() {
+    const filledNames = Array.from(teamMembers.querySelectorAll('[data-required-name]'))
+      .filter(input => input.value.trim());
+    let missingContactName = false;
+
     for (const block of teamMembers.children) {
       const nameInput = block.querySelector('[data-required-name]');
-      const otherInputs = Array.from(block.querySelectorAll('[data-field]'))
-        .filter(i => i !== nameInput);
-      const otherFilled = otherInputs.some(i => i.value.trim());
-      const nameFilled = nameInput.value.trim();
-
-      if (otherFilled && !nameFilled) {
-        nameInput.setCustomValidity('Please enter a name for this team member.');
-        nameInput.reportValidity();
-        return false;
-      }
+      const contactFields = block.querySelectorAll('.optional-contact-fields input');
+      const hasContactDetails = Array.from(contactFields).some(input => input.value.trim());
+      const isOnlyName = filledNames.length === 1 && filledNames[0] === nameInput;
+      block.querySelector('[data-name-marker]').hidden = !hasContactDetails && !isOnlyName;
       nameInput.setCustomValidity('');
+      if (hasContactDetails && !nameInput.value.trim()) {
+        missingContactName = true;
+        nameInput.setCustomValidity('Please enter a name for this team member.');
+      }
     }
-    return true;
+
+    // A name in any row satisfies the team requirement, including a private name.
+    if (!filledNames.length && !missingContactName) {
+      const firstNameInput = teamMembers.querySelector('[data-required-name]');
+      teamMembers.querySelector('[data-name-marker]').hidden = false;
+      firstNameInput.setCustomValidity('Enter at least one team member’s name.');
+    }
   }
 
+  teamMembers.addEventListener('input', updateTeamNameValidity);
   teamSize.addEventListener('change', renderTeamMembers);
   renderTeamMembers();
 
@@ -151,7 +158,8 @@ if (uploadForm) {
   uploadForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitButton.disabled) return;
-    if (!validateTeamMembers()) return;
+    updateTeamNameValidity();
+    if (!uploadForm.reportValidity()) return;
 
     const formData = new FormData(uploadForm);
     formData.append('contacts', JSON.stringify(readTeamMembers()));
@@ -172,7 +180,8 @@ if (uploadForm) {
 
       uploadForm.reset();
       teamMembers.replaceChildren();
-      renderTeamMembers();      showFile();
+      renderTeamMembers();
+      showFile();
       status.textContent = result.message || 'Your project was submitted for faculty review.';
       status.className = 'status-success';
     } catch (error) {

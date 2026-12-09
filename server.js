@@ -8,7 +8,7 @@ const path = require('node:path');
 const helmet = require('helmet');
 const { installFacultyAuth, authConfigFromEnv } = require('./auth');
 
-const { readText, projectId, readKeywords, readContacts, validatePdf, saveKeywords, saveContact } = require('./project-data');
+const { badRequest, readText, projectId, readKeywords, readContacts, validatePdf, saveKeywords, saveContact } = require('./project-data');
 const { installAdminUserRoutes } = require('./admin-users');
 const { installAdminProjectRoutes } = require('./admin-projects');
 const { startPdfCleanup } = require('./pdf-cleanup');
@@ -48,7 +48,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
   // Only these public files are served. The server, SQL, and .env stay private.
   app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'Home.html')));
   for (const file of ['Home.html', 'Projects.html', 'Upload.html', 'About.html', 'style.css', 'script.js', 'carousel.js', 'auth-ui.js',
-    'project-search.js', 'admin-dashboard.js']) {
+    'project-search.js', 'project-details.js', 'admin-dashboard.js']) {
     app.get(`/${file}`, (req, res) => res.sendFile(path.join(__dirname, file)));
   }
   app.get('/AdminDashboard.html', facultyAuth.loadFaculty, facultyAuth.requirePage,
@@ -67,6 +67,9 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     const industry = readText(body, 'projectIndustry', 100);
     const keywords = readKeywords(body);
     const contacts = readContacts(body);
+    if (!contacts.some(contact => contact.contactName)) {
+      throw badRequest('Enter at least one team member’s name.');
+    }
     const file = req.file;
     validatePdf(file);
 
@@ -116,16 +119,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     res.status(201).json({ projectId: savedId, message: 'Project submitted for faculty review.' });
   });
 
-  app.get('/api/projects/featured', async (req, res) => {
-    const [projects] = await db.execute(
-      `SELECT p.ProjectID, p.ProjectName, p.ProjectDescription FROM Project p
-       WHERE ${publicProjectFilter} ORDER BY p.ProjectID DESC LIMIT 7`
-    );
-    res.json(projects);
-  });
-
-  app.get('/api/projects', async (req, res) => {
-    const search = readText(req.query, 'search', 200).replace(/\s+/g, ' ');
+  async function publicProjects({ search = '', featured = false }) {
     const terms = search ? [...new Set(search.split(' '))] : [];
     const filters = [publicProjectFilter];
     const values = [];
@@ -149,7 +143,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
          (SELECT MIN(pdf.PDFID) FROM ProjectPDF pdf WHERE pdf.ProjectID = p.ProjectID) AS PDFID
        FROM Project p
        WHERE ${filters.join(' AND ')}
-       ORDER BY ${order}`, values
+       ORDER BY ${order}${featured ? ' LIMIT 7' : ''}`, values
     );
     for (const project of projects) {
       project.Keywords = (project.Keywords || []).sort((a, b) => a.localeCompare(b)).join(', ');
@@ -175,7 +169,16 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
         if (row.WebsiteName === 'GitHub') member.github = row.WebsiteURL;
       }
     }
-    res.json(projects);
+    return projects;
+  }
+
+  app.get('/api/projects/featured', async (req, res) => {
+    res.json(await publicProjects({ featured: true }));
+  });
+
+  app.get('/api/projects', async (req, res) => {
+    const search = readText(req.query, 'search', 200).replace(/\s+/g, ' ');
+    res.json(await publicProjects({ search }));
   });
 
   app.get('/api/projects/:id/pdf', facultyAuth.loadFaculty, async (req, res) => {

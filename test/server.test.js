@@ -9,8 +9,9 @@ const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF');
 
 function submission(fields = {}, file = { name: 'project.pdf', contents: pdf }) {
   const form = new FormData();
+  const singleContact = fields.contacts === undefined ? { contactName: 'Student' } : {};
   for (const [key, value] of Object.entries({
-    projectTitle: 'Street Map', projectAbstract: 'A campus mapping project.', ...fields
+    projectTitle: 'Street Map', projectAbstract: 'A campus mapping project.', ...singleContact, ...fields
   })) {
     if (value !== null) form.append(key, value);
   }
@@ -98,9 +99,12 @@ async function setup(t, options = {}) {
   return { calls, request, signIn };
 }
 
-test('anonymous submission saves a PDF and project without a contact row', async t => {
+test('a later team member can supply the only name and keep it private', async t => {
   const { calls, request } = await setup(t);
-  const response = await request('/api/projects', { method: 'POST', body: submission() });
+  const contacts = [{ contactName: ' ' }, { contactName: ' Ana ', anonymous: true }];
+  const response = await request('/api/projects', {
+    method: 'POST', body: submission({ contacts: JSON.stringify(contacts) })
+  });
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { projectId: 42, message: 'Project submitted for faculty review.' });
   assert.deepEqual(calls.transaction, ['begin', 'commit', 'release']);
@@ -111,7 +115,8 @@ test('anonymous submission saves a PDF and project without a contact row', async
   assert.deepEqual(project.values, ['Street Map', 'A campus mapping project.', null]);
   const storedPdf = calls.queries.find(query => query.sql.startsWith('INSERT INTO ProjectPDF'));
   assert.deepEqual(storedPdf.values, [42, 'project-pdfs', calls.uploads[0].path, 'project.pdf']);
-  assert.equal(calls.queries.some(query => query.sql.includes('INSERT INTO StudentInfo')), false);
+  const students = calls.queries.filter(query => query.sql.includes('INSERT INTO StudentInfo'));
+  assert.deepEqual(students.map(query => query.values), [[42, 'Ana', null, null, false]]);
   assert.deepEqual(calls.removals, []);
 });
 
@@ -164,6 +169,12 @@ test('invalid submissions are rejected before database or storage writes', async
     ['long industry', () => submission({ projectIndustry: 'x'.repeat(101) })],
     ['long keyword', () => submission({ projectTags: 'x'.repeat(101) })],
     ['too many keywords', () => submission({ projectTags: Array.from({ length: 21 }, (_, i) => `tag${i}`).join(',') })],
+    ['no team member', () => submission({ contactName: null })],
+    ['empty team list', () => submission({ contacts: '[]' })],
+    ['blank legacy name with an email', () => submission({ contactName: '   ', contactEmail: 'student@example.com' })],
+    ['team details without a name', () => submission({ contacts: JSON.stringify([
+      { contactName: ' \t ' }, { contactEmail: 'student@example.com', anonymous: true }
+    ]) })],
     ['invalid email', () => submission({ contactEmail: 'invalid' })],
     ['unsafe website', () => submission({ contactGithub: 'javascript:alert(1)' })],
     ['missing PDF', () => submission({}, null)],
@@ -227,28 +238,60 @@ test('storage failure rolls back and attempts cleanup without exposing provider 
   assert.equal(calls.queries.some(query => query.sql.includes('INSERT INTO ProjectPDF')), false);
 });
 
-test('featured projects return the seven newest approved public project summaries', async t => {
+function publicProjectDatabase(t) {
   const database = new DatabaseSync(':memory:');
   t.after(() => database.close());
-  database.exec(`CREATE TABLE Project (ProjectID INTEGER PRIMARY KEY, ProjectName TEXT,
-    ProjectDescription TEXT, Approved INTEGER, IsPublic INTEGER)`);
-  const { request } = await setup(t, { read: sql => database.prepare(sql).all() });
+  database.exec(`
+    CREATE TABLE Project (ProjectID INTEGER PRIMARY KEY, ProjectName TEXT, ProjectDescription TEXT,
+                          Industry TEXT, Approved INTEGER, IsPublic INTEGER);
+    CREATE TABLE Keywords (KeywordID INTEGER PRIMARY KEY, KeywordName TEXT);
+    CREATE TABLE ProjectKeywords (ProjectID INTEGER, KeywordID INTEGER);
+    CREATE TABLE ProjectPDF (ProjectID INTEGER, PDFID INTEGER);
+    CREATE TABLE StudentInfo (StudentID INTEGER PRIMARY KEY, ProjectID INTEGER, StudentName TEXT,
+                              StudentEmail TEXT, StudentPhoneNumber TEXT, StudentInfoPublic INTEGER);
+    CREATE TABLE StudentWebsites (WebsiteID INTEGER PRIMARY KEY, StudentID INTEGER, WebsiteName TEXT, WebsiteURL TEXT);
+  `);
+  function read(sql, values) {
+    // SQLite returns its JSON aggregate as text. MySQL's driver decodes it.
+    const rows = database.prepare(sql.replace('JSON_ARRAYAGG', 'json_group_array')).all(...values);
+    return rows.map(row => 'Keywords' in row ? { ...row, Keywords: JSON.parse(row.Keywords) } : row);
+  }
+  return { database, read };
+}
+
+test('featured projects return full public details for the seven newest approved public projects', async t => {
+  const { database, read } = publicProjectDatabase(t);
+  const { request } = await setup(t, { read });
   const empty = await request('/api/projects/featured');
   assert.equal(empty.status, 200);
   assert.deepEqual(await empty.json(), []);
 
-  const insert = database.prepare('INSERT INTO Project VALUES (?, ?, ?, ?, ?)');
+  const insert = database.prepare('INSERT INTO Project VALUES (?, ?, ?, ?, ?, ?)');
   for (let id = 1; id <= 8; id++) {
-    insert.run(id, `Project ${id}`, `Abstract ${id}`, 1, 1);
+    insert.run(id, `Project ${id}`, `Abstract ${id}`, 'Education', 1, 1);
   }
-  insert.run(9, 'Private project', 'Private abstract', 1, 0);
-  insert.run(10, 'Pending project', 'Pending abstract', 0, 1);
+  insert.run(9, 'Private project', 'Private abstract', null, 1, 0);
+  insert.run(10, 'Pending project', 'Pending abstract', null, 0, 1);
+  database.exec(`
+    INSERT INTO Keywords VALUES (1, 'Campus');
+    INSERT INTO ProjectKeywords VALUES (8, 1);
+    INSERT INTO ProjectPDF VALUES (8, 42);
+    INSERT INTO StudentInfo VALUES
+      (1, 8, 'Sam', 'sam@example.edu', NULL, 1),
+      (2, 8, 'Anonymous', 'private@example.edu', NULL, 0);
+    INSERT INTO StudentWebsites VALUES (1, 1, 'GitHub', 'https://github.com/sam');
+  `);
 
   const response = await request('/api/projects/featured');
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), [8, 7, 6, 5, 4, 3, 2].map(id => ({
-    ProjectID: id, ProjectName: `Project ${id}`, ProjectDescription: `Abstract ${id}`
-  })));
+  const projects = await response.json();
+  assert.deepEqual(projects.map(project => project.ProjectID), [8, 7, 6, 5, 4, 3, 2]);
+  assert.deepEqual(projects[0], {
+    ProjectID: 8, ProjectName: 'Project 8', ProjectDescription: 'Abstract 8', Industry: 'Education',
+    Keywords: 'Campus', PDFID: 42, Team: [{
+      name: 'Sam', email: 'sam@example.edu', phone: '', linkedin: '', github: 'https://github.com/sam'
+    }]
+  });
 });
 
 test('public search requests approved public projects with parameterized search and no contact fields', async t => {
@@ -278,14 +321,8 @@ test('public search requests approved public projects with parameterized search 
 });
 
 test('public search matches across fields, ranks titles first, and only lists approved public projects', async t => {
-  const database = new DatabaseSync(':memory:');
-  t.after(() => database.close());
+  const { database, read } = publicProjectDatabase(t);
   database.exec(`
-    CREATE TABLE Project (ProjectID INTEGER PRIMARY KEY, ProjectName TEXT, ProjectDescription TEXT,
-                          Industry TEXT, Approved INTEGER, IsPublic INTEGER);
-    CREATE TABLE Keywords (KeywordID INTEGER PRIMARY KEY, KeywordName TEXT);
-    CREATE TABLE ProjectKeywords (ProjectID INTEGER, KeywordID INTEGER);
-    CREATE TABLE ProjectPDF (ProjectID INTEGER, PDFID INTEGER);
     INSERT INTO Project VALUES
       (1, 'campus map', '100% coverage', NULL, 1, 1),
       (2, 'mobile campus maps', 'server_path', NULL, 1, 1),
@@ -297,14 +334,7 @@ test('public search matches across fields, ranks titles first, and only lists ap
     INSERT INTO Keywords VALUES (1, 'campus'), (2, 'maps');
     INSERT INTO ProjectKeywords VALUES (4, 1), (4, 2);
   `);
-  const { request, signIn } = await setup(t, {
-    read(sql, values) {
-      if (sql.includes('FROM StudentInfo')) return [];
-      // SQLite returns its JSON aggregate as text. MySQL's driver decodes it.
-      const rows = database.prepare(sql.replace('JSON_ARRAYAGG', 'json_group_array')).all(...values);
-      return rows.map(row => ({ ...row, Keywords: JSON.parse(row.Keywords) }));
-    }
-  });
+  const { request, signIn } = await setup(t, { read });
   async function searchIds(search, headers) {
     const response = await request(`/api/projects?search=${encodeURIComponent(search)}`, { headers });
     assert.equal(response.status, 200);
@@ -406,7 +436,7 @@ test('PDF signing failure returns a readable error and invalid IDs never reach M
 
 test('public pages work while local source and configuration stay inaccessible', async t => {
   const { request } = await setup(t);
-  for (const url of ['/', '/home.html', '/upload.html', '/projects.html', '/about.html', '/style.css', '/script.js', '/project-search.js', '/auth-ui.js', '/images/CapstoneStreetLogo.png']) {
+  for (const url of ['/', '/home.html', '/upload.html', '/projects.html', '/about.html', '/style.css', '/script.js', '/project-search.js', '/project-details.js', '/auth-ui.js', '/images/CapstoneStreetLogo.png']) {
     const response = await request(url);
     assert.equal(response.status, 200, url);
     await response.arrayBuffer();
