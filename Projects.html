@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="/auth-ui.js" defer></script>
   <script src="project-search.js" defer></script>
-  
+
 </head>
 
 <body>
@@ -19,21 +19,17 @@
   <header>
 
     <!-- LOGO / HOME LINK -->
-    <a href="home.html">
+    <a href="home.html" class="site-name">
       <img src="images/CapstoneStreetLogo.png"
-           alt="Capstone Street Logo"
+           alt=""
            class="logo">
+      <span>Capstone Street</span>
     </a>
-
-    <!-- MERRIMACK COLLEGE BRANDING -->
-    <div class="merrimack-brand">
-      <img src="images/MerrimackCollegeLogo.jpg" alt="Merrimack College" class="merrimack-logo-img">
-    </div>
 
     <!-- NAVIGATION BAR -->
     <nav aria-label="Main navigation">
       <a href="home.html">Home</a>
-      <a href="projects.html">Projects</a>
+      <a href="projects.html" aria-current="page">Projects</a>
       <a href="upload.html">Upload</a>
       <a href="about.html">About</a>
       <a href="/AdminDashboard.html" data-admin-link hidden>Admin Dashboard</a>
@@ -45,48 +41,39 @@
 
 
   <!-- MAIN CONTENT -->
-  <main>
+  <main class="project-catalog">
 
     <!-- PROJECT PAGE INTRODUCTION -->
-    <section class="projects-intro">
+    <section class="projects-intro" aria-labelledby="catalogTitle">
+      <div>
+        <h1 id="catalogTitle">Browse projects</h1>
+        <p id="searchHint">Search student work by title, description, industry, or keyword.</p>
 
-      <h1>Browse Projects</h1>
+        <!-- SEARCH BAR -->
+        <form class="search-container" id="projectSearchForm" role="search">
+          <input
+            type="search"
+            id="projectSearch"
+            maxlength="200"
+            aria-label="Search projects"
+            aria-describedby="searchHint"
+            aria-controls="projectResults"
+            placeholder="Search projects">
+          <button type="submit">Search</button>
+        </form>
+      </div>
 
-      <p id="searchHint">
-        Search titles, descriptions, industries, and keywords.
-        Add words to narrow your results.
-      </p>
-
-
-      <!-- SEARCH BAR -->
-      <form class="search-container" id="projectSearchForm" role="search">
-
-        <input
-          type="search"
-          id="projectSearch"
-          maxlength="200"
-          aria-label="Search projects"
-          aria-describedby="searchHint"
-          aria-controls="projectResults"
-          placeholder="Search projects...">
-
-        <button type="submit">
-          Search
-        </button>
-
-      </form>
+      <img class="catalog-photo" src="/images/projectsMerrimackStudents.jpg"
+           alt="Students working with laptops and a robot in a Merrimack lab"
+           width="2560" height="1707">
 
     </section>
 
 
     <!-- PROJECT LIST -->
-    <section class="project-list">
-
-      <h2>Projects</h2>
-
+    <section class="project-list" aria-label="Project results">
       <p id="projectsStatus" role="status" aria-live="polite"></p>
       <div id="projectResults"></div>
-
     </section>
 
   </main>
@@ -94,6 +81,16 @@
 
   <!-- CAPSTONE STREET FOOTER -->
   <footer>
+
+    <!-- MERRIMACK COLLEGE BRANDING -->
+    <img src="images/MerrimackCollegeLogo.jpg"
+         alt="Merrimack College"
+         class="merrimack-logo-img">
+
+    <nav aria-label="Footer navigation">
+      <a href="projects.html">Browse projects</a>
+      <a href="upload.html">Submit a project</a>
+    </nav>
 
   </footer>
 

@@ -7,8 +7,8 @@
 
   <title>Upload - Capstone Street</title>
 
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
   <script src="/auth-ui.js" defer></script>
 </head>
 
@@ -16,22 +16,20 @@
 
   <!-- CAPSTONE STREET HEADER -->
   <header>
-    <a href="home.html">
-      <img src="images/CapstoneStreetLogo.png"
-           alt="Capstone Street Logo"
-           class="logo">
-    </a>
 
-    <!-- MERRIMACK COLLEGE BRANDING -->
-    <div class="merrimack-brand">
-      <img src="images/MerrimackCollegeLogo.jpg" alt="Merrimack College" class="merrimack-logo-img">
-    </div>
+    <!-- LOGO / HOME LINK -->
+    <a href="home.html" class="site-name">
+      <img src="images/CapstoneStreetLogo.png"
+           alt=""
+           class="logo">
+      <span>Capstone Street</span>
+    </a>
 
     <!-- NAVIGATION BAR -->
     <nav aria-label="Main navigation">
       <a href="home.html">Home</a>
       <a href="projects.html">Projects</a>
-      <a href="upload.html">Upload</a>
+      <a href="upload.html" aria-current="page">Upload</a>
       <a href="about.html">About</a>
       <a href="/AdminDashboard.html" data-admin-link hidden>Admin Dashboard</a>
       <a href="/auth/google" data-login>Log in</a>
@@ -47,23 +45,24 @@
     <!-- UPLOAD FORM -->
     <section class="upload-section">
 
-      <h1>Submit Your Project</h1>
-
-      <p class="upload-intro">
-        Fill out the form below to submit your capstone project for review.
-        A faculty member will approve your submission before it appears on the site.
-        Contact information is completely optional.
-      </p>
+      <div class="upload-intro">
+        <h1>Submit your project</h1>
+        <p>
+          Share your capstone paper with the Merrimack community.
+          A faculty member will review your submission before it appears in the collection.
+        </p>
+        <p class="upload-requirements">Fields marked with an asterisk (*) are required.</p>
+      </div>
 
       <form class="upload-form" action="/api/projects" method="post" enctype="multipart/form-data">
 
         <!-- PROJECT INFORMATION -->
         <fieldset class="upload-fieldset">
 
-          <legend>Project Information</legend>
+          <legend>Project information</legend>
 
           <div class="form-group">
-            <label for="projectTitle">Project Title <span class="required">*</span></label>
+            <label for="projectTitle">Project title <span class="required">*</span></label>
             <input type="text" id="projectTitle" name="projectTitle" maxlength="500" required placeholder="Enter your project title">
           </div>
 
@@ -73,27 +72,27 @@
           </div>
 
           <div class="form-group">
-            <label for="projectTags">Tags / Keywords</label>
-            <input type="text" id="projectTags" name="projectTags" maxlength="2099" placeholder="e.g. Python, Machine Learning, Healthcare">
-            <span class="form-hint">Separate keywords with commas. Up to 20 keywords, 100 characters each.</span>
+            <label for="projectTags">Tags and keywords</label>
+            <input type="text" id="projectTags" name="projectTags" aria-describedby="tagsHint" maxlength="2099" placeholder="e.g. Python, machine learning, healthcare">
+            <span class="form-hint" id="tagsHint">Separate keywords with commas. Up to 20 keywords, 100 characters each.</span>
           </div>
 
           <div class="form-group">
             <label for="projectIndustry">Industry</label>
-            <input type="text" id="projectIndustry" name="projectIndustry" maxlength="100" placeholder="e.g. Finance, Healthcare, Education">
+            <input type="text" id="projectIndustry" name="projectIndustry" maxlength="100" placeholder="e.g. healthcare">
           </div>
 
           <div class="form-group">
             <label for="projectFile">Project PDF <span class="required">*</span></label>
             <div class="file-drop-area">
               <div class="file-feedback" role="status" aria-atomic="true">
-                <span class="file-check" aria-hidden="true">âœ“</span>
+                <span class="file-check" aria-hidden="true">&#10003;</span>
                 <div>
-                  <span class="file-drop-text">Drag &amp; drop your PDF here</span>
+                  <span class="file-drop-text">Drop your PDF here</span>
                   <strong class="file-name-display"></strong>
                 </div>
               </div>
-              <label for="projectFile" class="file-browse-btn">Browse File</label>
+              <label for="projectFile" class="file-browse-btn">Choose file</label>
               <input type="file" id="projectFile" name="projectFile" accept=".pdf,application/pdf" required aria-describedby="pdfHint">
             </div>
             <span class="form-hint" id="pdfHint">One PDF, up to 10 MB.</span>
@@ -105,10 +104,12 @@
         <!-- TEAM / CONTACT INFORMATION -->
         <fieldset class="upload-fieldset">
 
-          <legend>Team Information <span class="optional-label">(Optional)</span></legend>
+          <legend>Team information <span class="optional-label">(Optional)</span></legend>
 
           <p class="fieldset-note">
-            Tell us who worked on this project. Every field is optional. Contact details you enter are shown on the project page unless you check the anonymous box. Faculty can always see them for review.
+            You can leave this section blank. If you add contact details for someone, include their name.
+            Their details appear on the project page unless they choose to stay anonymous.
+            Faculty can see submitted details during review.
           </p>
 
           <div class="form-group team-size-group">
@@ -124,15 +125,15 @@
         <template id="teamMemberTemplate">
           <div class="team-member">
             <h3 class="team-member-title"></h3>
-            <!-- Full Name is required -->
+            <!-- A name is required when contact details are provided -->
             <div class="form-group">
-              <label data-for="contactName">Full Name <span class="required">*</span></label>
+              <label data-for="contactName">Full name</label>
               <input type="text" data-field="contactName" maxlength="150" placeholder="Name" data-required-name>
             </div>
 
             <!-- Optional contact fields revealed on demand -->
             <div class="optional-contact-fields">
-              <p class="optional-contact-hint">Add optional contact info:</p>
+              <p class="optional-contact-hint">Optional contact details</p>
               <div class="optional-contact-buttons">
                 <button type="button" class="add-contact-btn" data-reveals="contactEmail">+ Email</button>
                 <button type="button" class="add-contact-btn" data-reveals="contactPhone">+ Phone</button>
@@ -172,7 +173,7 @@
             <div class="form-group checkbox-group">
               <label>
                 <input type="checkbox" data-anonymous>
-                Keep me completely anonymous (my contact info will not be shown publicly)
+                Keep my name and contact details private on the project page
               </label>
             </div>
           </div>
@@ -193,6 +194,16 @@
 
   <!-- CAPSTONE STREET FOOTER -->
   <footer>
+
+    <!-- MERRIMACK COLLEGE BRANDING -->
+    <img src="images/MerrimackCollegeLogo.jpg"
+         alt="Merrimack College"
+         class="merrimack-logo-img">
+
+    <nav aria-label="Footer navigation">
+      <a href="projects.html">Browse projects</a>
+      <a href="upload.html">Submit a project</a>
+    </nav>
 
   </footer>
 

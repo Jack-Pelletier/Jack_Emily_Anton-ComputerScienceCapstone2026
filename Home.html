@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -19,20 +18,16 @@
   <header>
 
     <!-- LOGO / HOME LINK -->
-    <a href="home.html">
+    <a href="home.html" class="site-name">
       <img src="images/CapstoneStreetLogo.png"
-           alt="Capstone Street Logo"
+           alt=""
            class="logo">
+      <span>Capstone Street</span>
     </a>
-
-    <!-- MERRIMACK COLLEGE BRANDING -->
-    <div class="merrimack-brand">
-      <img src="images/MerrimackCollegeLogo.jpg" alt="Merrimack College" class="merrimack-logo-img">
-    </div>
 
     <!-- NAVIGATION BAR -->
     <nav aria-label="Main navigation">
-      <a href="home.html">Home</a>
+      <a href="home.html" aria-current="page">Home</a>
       <a href="projects.html">Projects</a>
       <a href="upload.html">Upload</a>
       <a href="about.html">About</a>
@@ -45,21 +40,56 @@
 
 
   <!-- MAIN CONTENT -->
-  <main>
+  <main class="home-page">
 
-    <!-- FEATURED PROJECTS -->
-    <section class="project-abstracts">
+    <!-- ARCHIVE INTRODUCTION -->
+    <section class="home-intro">
 
-      <h1>Featured Projects</h1>
-
-      <div class="abstract-container" role="group" aria-roledescription="carousel" aria-label="Featured projects" hidden>
-        <button type="button" class="carousel-arrow carousel-prev" aria-label="Previous project" hidden>&#8249;</button>
-        <button type="button" class="carousel-arrow carousel-next" aria-label="Next project" hidden>&#8250;</button>
+      <div>
+        <h1>The capstone archive</h1>
+        <p>Explore research, software, and design projects by Merrimack College students.</p>
       </div>
 
-      <p id="featuredStatus" class="featured-status" role="status"></p>
-      <noscript><p class="featured-status">Enable JavaScript to see featured projects.</p></noscript>
-      <a class="browse-projects-link" href="/Projects.html">Browse all projects</a>
+      <a class="browse-projects-link" href="projects.html">Browse all projects <span aria-hidden="true">&rarr;</span></a>
+
+    </section>
+
+
+    <!-- FEATURED PROJECTS -->
+    <section class="project-abstracts" aria-labelledby="featuredHeading">
+
+      <img src="images/cs-students.jpg"
+           alt="Three Merrimack students working together at a laptop in a classroom."
+           class="students-photo"
+           width="2560" height="1707">
+
+      <div class="featured-panel">
+
+        <h2 id="featuredHeading">Featured projects</h2>
+
+        <div class="abstract-container" role="group" aria-roledescription="carousel" aria-labelledby="featuredHeading" hidden>
+
+          <!-- CURRENT PROJECT -->
+          <article class="abstract-box">
+            <h3 id="featuredTitle"></h3>
+            <p id="featuredAbstract"></p>
+            <a id="featuredLink" class="featured-action">View project <span aria-hidden="true">&rarr;</span></a>
+          </article>
+
+          <!-- PROJECT NAVIGATION -->
+          <div class="carousel-controls" hidden>
+            <button type="button" class="carousel-prev" aria-label="Previous project">&larr;</button>
+            <span id="featuredPosition" role="status" aria-atomic="true"></span>
+            <button type="button" class="carousel-next" aria-label="Next project">&rarr;</button>
+          </div>
+
+        </div>
+
+        <p id="featuredStatus" role="status"></p>
+        <noscript><p>Enable JavaScript to see featured projects.</p></noscript>
+
+      </div>
+
     </section>
 
   </main>
@@ -68,9 +98,17 @@
   <!-- CAPSTONE STREET FOOTER -->
   <footer>
 
+    <!-- MERRIMACK COLLEGE BRANDING -->
+    <img src="images/MerrimackCollegeLogo.jpg"
+         alt="Merrimack College"
+         class="merrimack-logo-img">
 
+    <nav aria-label="Footer navigation">
+      <a href="projects.html">Browse projects</a>
+      <a href="upload.html">Submit a project</a>
+    </nav>
 
-</footer>
+  </footer>
 </body>
 
 </html>
