@@ -864,9 +864,9 @@ button:disabled {
 }
 
 .project-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   column-gap: 2rem;
   padding-block: clamp(1.4rem, 3vw, 2.2rem);
   border-top: 1px solid var(--rule);
@@ -878,12 +878,15 @@ button:disabled {
   border-bottom: 1px solid var(--rule);
 }
 
-.project-card > * {
-  grid-column: 1;
+.project-summary {
+  min-width: 0;
+}
+
+.project-summary > :is(h2, p) {
   margin: 0;
 }
 
-.project-industry {
+.project-summary .project-industry {
   margin-bottom: 0.5rem;
   color: var(--muted);
   font-size: 0.85rem;
@@ -896,7 +899,7 @@ button:disabled {
   letter-spacing: -0.025em;
 }
 
-.project-preview {
+.project-summary .project-preview {
   max-width: 72ch;
   color: var(--muted);
   line-height: 1.6;
@@ -908,9 +911,22 @@ button:disabled {
 }
 
 .project-card .project-pdf {
-  grid-row: 1;
-  grid-column: 2;
-  justify-self: end;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.project-pdf img {
+  box-sizing: border-box;
+  width: 8rem;
+  height: 10rem;
+  object-fit: contain;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: white;
+  box-shadow: 0 2px 5px rgb(15 33 52 / 10%);
 }
 
 .project-card a,
@@ -1032,13 +1048,12 @@ button:disabled {
 
 @media (max-width: 580px) {
   .project-card {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    row-gap: 0.8rem;
   }
 
   .project-card .project-pdf {
-    grid-area: auto;
-    justify-self: start;
-    margin-top: 0.6rem;
+    align-items: flex-start;
   }
 }
 

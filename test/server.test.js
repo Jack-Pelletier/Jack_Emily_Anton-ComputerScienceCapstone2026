@@ -21,7 +21,7 @@ function submission(fields = {}, file = { name: 'project.pdf', contents: pdf }) 
 
 // Exercise the real HTTP routes, but keep tests independent of MySQL and Supabase.
 async function setup(t, options = {}) {
-  const calls = { connections: 0, queries: [], transaction: [], uploads: [], removals: [], signed: [] };
+  const calls = { connections: 0, queries: [], transaction: [], uploads: [], downloads: [], removals: [], signed: [] };
   const connection = {
     async beginTransaction() { calls.transaction.push('begin'); },
     async execute(sql, values) {
@@ -53,6 +53,10 @@ async function setup(t, options = {}) {
           calls.uploads.push({ bucket, path, contents, settings });
           return { error: options.failUpload ? new Error('Internal storage failure') : null };
         },
+        async download(path) {
+          calls.downloads.push({ bucket, path });
+          return options.download ? options.download(path) : { data: new Blob([pdf]), error: null };
+        },
         async remove(paths) {
           calls.removals.push({ bucket, paths });
           return { error: null };
@@ -76,7 +80,7 @@ async function setup(t, options = {}) {
       async verifyIdToken() { return { getPayload: () => ({ sub: 'faculty-subject', email: 'faculty@example.edu', email_verified: true, hd: 'example.edu', nonce }) }; }
     }
   };
-  const app = createApp({ db, storage, bucket: 'project-pdfs', auth });
+  const app = createApp({ db, storage, bucket: 'project-pdfs', auth, renderPdfPreview: options.renderPdfPreview });
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(resolve => {
@@ -432,6 +436,74 @@ test('PDF signing failure returns a readable error and invalid IDs never reach M
   const response = await request('/api/projects/42/pdf');
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: 'The PDF could not be opened. Please try again.' });
+});
+
+test('PDF previews recheck visibility even after the thumbnail is cached', async t => {
+  let isPublic = true;
+  const thumbnail = Buffer.from('rendered image');
+  const { calls, request, signIn } = await setup(t, {
+    read(sql, [id, faculty]) {
+      assert.match(sql, /\(\(p\.Approved = TRUE AND p\.IsPublic = TRUE\) OR \? = TRUE\)/);
+      assert.equal(id, 42);
+      return isPublic || faculty ? [{ PDFBucket: 'project-pdfs', PDFPath: '42/project.pdf' }] : [];
+    },
+    async renderPdfPreview(contents) {
+      assert.deepEqual(contents, pdf);
+      return thumbnail;
+    }
+  });
+  const url = '/api/projects/42/pdf/preview';
+  const first = await request(url);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers.get('content-type'), 'image/png');
+  assert.equal(first.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(Buffer.from(await first.arrayBuffer()), thumbnail);
+
+  isPublic = false;
+  assert.equal((await request(url)).status, 404);
+  const faculty = await request(url, { headers: await signIn() });
+  assert.equal(faculty.status, 200);
+  assert.deepEqual(Buffer.from(await faculty.arrayBuffer()), thumbnail);
+  assert.deepEqual(calls.downloads, [{ bucket: 'project-pdfs', path: '42/project.pdf' }]);
+  assert.deepEqual(calls.signed, []);
+});
+
+test('replacing a PDF refreshes the image at the same preview URL', async t => {
+  let path = '42/original.pdf';
+  const { calls, request } = await setup(t, {
+    read: () => [{ PDFBucket: 'project-pdfs', PDFPath: path }],
+    download: file => ({ data: new Blob([file]) }),
+    renderPdfPreview: contents => Buffer.from('thumbnail of ' + contents.toString())
+  });
+  const url = '/api/projects/42/pdf/preview';
+  assert.equal(await (await request(url)).text(), 'thumbnail of 42/original.pdf');
+  path = '42/replacement.pdf';
+  assert.equal(await (await request(url)).text(), 'thumbnail of 42/replacement.pdf');
+  assert.deepEqual(calls.downloads.map(call => call.path), ['42/original.pdf', '42/replacement.pdf']);
+});
+
+test('PDF preview failures leave the full link usable and later preview requests can retry', async t => {
+  let attempts = 0;
+  let renders = 0;
+  const { request } = await setup(t, {
+    read: () => [{ PDFBucket: 'project-pdfs', PDFPath: '42/project.pdf' }],
+    download() {
+      if (++attempts === 1) return { error: new Error('Internal storage failure') };
+      return { data: new Blob([pdf]) };
+    },
+    async renderPdfPreview() {
+      if (++renders === 1) throw new Error('Internal renderer failure');
+      return Buffer.from('rendered image');
+    }
+  });
+  const url = '/api/projects/42/pdf/preview';
+  for (const failure of ['download', 'render']) {
+    const response = await request(url);
+    assert.equal(response.status, 502, failure);
+    assert.doesNotMatch((await response.json()).error, /internal/i);
+  }
+  assert.equal((await request('/api/projects/42/pdf', { redirect: 'manual' })).status, 302);
+  assert.equal((await request(url)).status, 200);
 });
 
 test('public pages work while local source and configuration stay inaccessible', async t => {

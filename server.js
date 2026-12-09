@@ -12,12 +12,14 @@ const { badRequest, readText, projectId, readKeywords, readContacts, validatePdf
 const { installAdminUserRoutes } = require('./admin-users');
 const { installAdminProjectRoutes } = require('./admin-projects');
 const { startPdfCleanup } = require('./pdf-cleanup');
+const { createPdfPreviewLoader } = require('./pdf-preview');
 
 const publicProjectFilter = 'p.Approved = TRUE AND p.IsPublic = TRUE';
 
 // Passing the clients in also lets the tests run without a live database or bucket.
-function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustProxy = false }) {
+function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustProxy = false, renderPdfPreview }) {
   const app = express();
+  const loadPdfPreview = createPdfPreviewLoader(storage, renderPdfPreview);
   app.disable('x-powered-by');
   if (trustProxy) app.set('trust proxy', trustProxy);
   app.use(helmet({
@@ -181,7 +183,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     res.json(await publicProjects({ search }));
   });
 
-  app.get('/api/projects/:id/pdf', facultyAuth.loadFaculty, async (req, res) => {
+  async function findProjectPdf(req, res, next) {
     const [files] = await db.execute(
       `SELECT pdf.PDFBucket, pdf.PDFPath FROM ProjectPDF pdf
        JOIN Project p ON p.ProjectID = pdf.ProjectID
@@ -189,7 +191,17 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
        ORDER BY pdf.PDFID LIMIT 1`, [projectId(req.params.id), Boolean(req.faculty)]
     );
     if (!files.length) return res.status(404).json({ error: 'PDF not found.' });
-    const file = files[0];
+    res.locals.projectPdf = files[0];
+    next();
+  }
+
+  app.get('/api/projects/:id/pdf/preview', facultyAuth.loadFaculty, findProjectPdf, async (req, res) => {
+    const image = await loadPdfPreview(res.locals.projectPdf);
+    res.type('png').send(image);
+  });
+
+  app.get('/api/projects/:id/pdf', facultyAuth.loadFaculty, findProjectPdf, async (req, res) => {
+    const file = res.locals.projectPdf;
     const { data, error } = await storage.from(file.PDFBucket).createSignedUrl(file.PDFPath, 60);
     if (error || !data?.signedUrl) {
       return res.status(502).json({ error: 'The PDF could not be opened. Please try again.' });
@@ -214,7 +226,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     }
     if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON.' });
     if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Request is too large.' });
-    if ([400, 401, 404, 409, 502].includes(error.status)) return res.status(error.status).json({ error: error.message });
+    if ([400, 401, 404, 409, 502, 503].includes(error.status)) return res.status(error.status).json({ error: error.message });
     console.error('Request failed:', error.code || error.name);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   });

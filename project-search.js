@@ -13,11 +13,13 @@ function projectCard(project) {
   card.id = 'project-' + project.ProjectID;
   card.tabIndex = -1;
 
+  const summary = document.createElement('div');
+  summary.className = 'project-summary';
   if (project.Industry) {
     const industry = document.createElement('p');
     industry.className = 'project-industry';
     industry.textContent = project.Industry;
-    card.append(industry);
+    summary.append(industry);
   }
 
   const title = document.createElement('h2');
@@ -30,10 +32,9 @@ function projectCard(project) {
   preview.textContent = excerpt.length > 200
     ? excerpt.slice(0, 200).replace(/\s+\S*$/, '') + '…'
     : excerpt;
-  card.append(title);
-  if (excerpt) card.append(preview);
+  summary.append(title);
+  if (excerpt) summary.append(preview);
 
-  if (project.PDFID) card.append(projectPdfLink(project));
   const details = document.createElement('button');
   details.type = 'button';
   details.className = 'project-details-button';
@@ -41,7 +42,20 @@ function projectCard(project) {
   details.setAttribute('aria-haspopup', 'dialog');
   details.setAttribute('aria-controls', 'projectDetails');
   details.addEventListener('click', () => openProjectDetails(project));
-  card.append(details);
+  summary.append(details);
+  card.append(summary);
+
+  if (project.PDFID) {
+    const link = projectPdfLink(project);
+    const thumbnail = document.createElement('img');
+    thumbnail.alt = '';
+    thumbnail.loading = 'lazy';
+    thumbnail.decoding = 'async';
+    thumbnail.addEventListener('error', () => thumbnail.remove(), { once: true });
+    thumbnail.src = link.getAttribute('href') + '/preview';
+    link.append(thumbnail);
+    card.append(link);
+  }
   return card;
 }
 

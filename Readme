@@ -6,5 +6,8 @@ First time running run : npm ci
 
 - it is node.js installation for project configuration
 
+The same `npm ci` step installs the PDF preview renderer with the app.
+Existing uploads get a first-page thumbnail when displayed in search results.
+
 Then run:
 npm start
