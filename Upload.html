@@ -51,15 +51,15 @@
           Share your capstone paper with the Merrimack community.
           A faculty member will review your submission before it appears in the collection.
         </p>
-        <p class="upload-requirements">Fields marked with an asterisk (*) are required.</p>
       </div>
 
       <form class="upload-form" action="/api/projects" method="post" enctype="multipart/form-data">
 
         <!-- PROJECT INFORMATION -->
-        <fieldset class="upload-fieldset">
+        <fieldset class="upload-fieldset" aria-describedby="requiredFieldsHint">
 
           <legend>Project information</legend>
+          <p class="fieldset-note" id="requiredFieldsHint">Fields marked with an asterisk (*) are required.</p>
 
           <div class="form-group">
             <label for="projectTitle">Project title <span class="required">*</span></label>
