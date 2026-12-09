@@ -2,8 +2,8 @@
 :root {
   --ink: #202829;
   --navy: #172f49;
-  --gold: #f1c545;
-  --yellow: #ffe600;
+  --gray-on-navy: #bcbcbc;
+  --yellow: #fedd02;
   --paper: #faf9f5;
   --muted: #536066;
   --rule: #c8ccc6;
@@ -95,13 +95,13 @@ footer nav a {
   min-height: 42px;
   color: var(--navy);
   font-family: inherit;
-  font-size: 15px;
   font-weight: normal;
   text-decoration: none;
 }
 
 header nav a,
 .nav-button {
+  font-size: 1.0625rem;
   text-decoration-color: var(--yellow);
   text-decoration-thickness: 3px;
 }
@@ -131,7 +131,7 @@ header nav a[aria-current="page"] {
   box-sizing: border-box;
   width: min(var(--page-width), calc(100% - 2 * var(--gutter)));
   margin: 0 auto;
-  padding: clamp(30px, 4.5vw, 64px) 0 clamp(40px, 5vw, 76px);
+  padding: clamp(24px, 3vw, 40px) 0 clamp(40px, 5vw, 76px);
 }
 
 .home-intro {
@@ -140,7 +140,9 @@ header nav a[aria-current="page"] {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 16px 32px;
-  padding-bottom: clamp(23px, 3.3vw, 40px);
+  padding-block: clamp(16px, 2vw, 24px);
+  border-block: 4px solid var(--yellow);
+  margin-block-end: clamp(16px, 2vw, 24px);
 }
 
 .home-intro h1 {
@@ -206,7 +208,7 @@ header nav a[aria-current="page"] {
 
 .featured-panel h2 {
   margin: 0 0 clamp(20px, 3vw, 40px);
-  border-top: 2px solid var(--gold);
+  border-top: 2px solid var(--yellow);
   padding-top: 12px;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 15px;
@@ -293,7 +295,7 @@ header nav a[aria-current="page"] {
 }
 
 .featured-panel :focus-visible {
-  outline-color: var(--gold);
+  outline-color: var(--yellow);
 }
 
 /* Leave room for the navigation to wrap when jumping to links or form fields. */
@@ -337,12 +339,33 @@ header nav a[aria-current="page"] {
   header nav a,
   .nav-button {
     min-height: 44px;
-    font-size: 14px;
+    font-size: 1rem;
   }
 
   .home-intro {
     gap: 8px;
   }
+}
+
+/* Shared page introduction panels */
+.projects-intro,
+.about-intro,
+.upload-intro {
+  padding: clamp(20px, 3vw, 44px);
+  background: var(--navy);
+  color: white;
+}
+
+/* Yellow rule beside section and featured project titles. */
+.projects-intro h1,
+.upload-intro h1,
+.upload-fieldset legend > span,
+.abstract-box h3,
+.about-intro h1,
+.about-section h2,
+.value-box h3 {
+  border-inline-start: 4px solid var(--yellow);
+  padding-inline-start: clamp(12px, 1.2vw, 18px);
 }
 
 /* Project catalog introduction and lab photograph */
@@ -358,16 +381,16 @@ header nav a[aria-current="page"] {
 }
 
 .projects-intro {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
-  padding-block: clamp(2rem, 5vw, 4.5rem);
+  margin-block: clamp(24px, 4vw, 48px);
 }
 
 .projects-intro h1 {
   margin: 0;
-  color: var(--ink);
   font: 500 clamp(2.6rem, 5vw, 4.6rem)/1.04 var(--reading-serif);
   letter-spacing: -0.045em;
 }
@@ -375,7 +398,7 @@ header nav a[aria-current="page"] {
 .projects-intro p {
   max-width: 45ch;
   margin: 1rem 0 1.6rem;
-  color: var(--muted);
+  color: var(--gray-on-navy);
   font-size: 1.06rem;
   line-height: 1.55;
 }
@@ -415,20 +438,25 @@ header nav a[aria-current="page"] {
 
 .search-container button {
   padding: 0.65rem 1.35rem;
-  border: 1px solid var(--navy);
-  background: var(--navy);
-  color: white;
+  border: 1px solid var(--yellow);
+  background: var(--yellow);
+  color: var(--navy);
   font-weight: 600;
   cursor: pointer;
 }
 
 .search-container button:hover {
-  background: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .project-catalog :is(input, button, a, summary, .project-card):focus-visible {
   outline: 3px solid var(--navy);
   outline-offset: 3px;
+}
+
+.project-catalog .search-container :focus-visible {
+  outline-color: white;
 }
 
 .project-list {
@@ -483,13 +511,6 @@ footer nav a {
   padding: clamp(24px, 4vw, 48px) 0 clamp(32px, 6vw, 76px);
 }
 
-.about-intro,
-.upload-intro {
-  padding: clamp(20px, 3vw, 44px);
-  background: var(--navy);
-  color: white;
-}
-
 .about-intro h1,
 .upload-intro h1 {
   margin: 0;
@@ -517,7 +538,7 @@ footer nav a {
 .upload-intro > p {
   max-width: 42ch;
   margin: clamp(15px, 1.5vw, 22px) 0 0;
-  color: #eef2f6;
+  color: var(--gray-on-navy);
   font-size: clamp(1rem, 1.4vw, 1.2rem);
   line-height: 1.55;
 }
@@ -528,16 +549,16 @@ footer nav a {
   color: inherit;
   font-weight: 650;
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--yellow);
   text-underline-offset: 5px;
 }
 
 .about-projects-link:hover {
-  text-decoration-color: currentColor;
+  text-decoration-thickness: 3px;
 }
 
 .about-projects-link:focus-visible {
-  outline-color: var(--gold);
+  outline-color: var(--yellow);
 }
 
 .about-content,
@@ -555,6 +576,10 @@ footer nav a {
   color: var(--navy);
   font: 400 clamp(1.7rem, 3vw, 2.4rem)/1.13 var(--reading-serif);
   letter-spacing: -0.03em;
+}
+
+.about-section h2 {
+  align-self: start;
 }
 
 .about-section h2,
@@ -606,15 +631,6 @@ footer nav a {
   gap: clamp(32px, 7vw, 96px);
 }
 
-.upload-intro h1 {
-  border-inline-start: 4px solid var(--yellow);
-  padding-inline-start: clamp(12px, 1.2vw, 18px);
-}
-
-.upload-intro > p {
-  color: #bcbcbc;
-}
-
 @media (width > 800px) {
   .upload-intro {
     position: sticky;
@@ -646,6 +662,10 @@ footer nav a {
   width: 100%;
   padding: 18px 0 0;
   border-top: 1px solid var(--rule);
+}
+
+.upload-fieldset legend > span {
+  display: block;
 }
 
 .fieldset-note {
@@ -1120,7 +1140,7 @@ button:disabled {
   width: 80px;
   height: 4px;
   margin: 12px auto 0;
-  background: #FFD100;
+  background: var(--yellow);
 }
 
 .admin-intro p {
@@ -1145,7 +1165,7 @@ button:disabled {
   min-width: 0;
   padding: 22px 20px;
   border: 2px solid #1B2A4A;
-  border-top: 4px solid #FFD100;
+  border-top: 4px solid var(--yellow);
   border-radius: 4px;
   background: white;
 }
@@ -1239,7 +1259,7 @@ button:disabled {
 .admin-button {
   min-height: 44px;
   padding: 10px 16px;
-  border: 2px solid #FFD100;
+  border: 2px solid var(--yellow);
   border-radius: 4px;
   background: #FFD100;
   color: #1B2A4A;
@@ -1251,7 +1271,6 @@ button:disabled {
 }
 
 .admin-button:hover:not(:disabled) {
-  border-color: #E6BC00;
   background: #E6BC00;
 }
 
@@ -1440,7 +1459,7 @@ button:disabled {
   width: 100%;
   padding: 16px;
   border: 1px solid #d4d9e1;
-  border-left: 4px solid #FFD100;
+  border-left: 4px solid var(--yellow);
   border-radius: 4px;
   background: #fafbfc;
   color: #1B2A4A;
@@ -1452,7 +1471,7 @@ button:disabled {
 
 .admin-request-card:hover:not(:disabled) {
   border-color: #1B2A4A;
-  border-left-color: #FFD100;
+  border-left-color: var(--yellow);
   background: #f0f4fa;
 }
 
@@ -1512,7 +1531,7 @@ body.admin-dialog-open { overflow: hidden; }
   max-height: calc(100dvh - 48px);
   padding: 0;
   border: 2px solid #1B2A4A;
-  border-top: 4px solid #FFD100;
+  border-top: 4px solid var(--yellow);
   border-radius: 4px;
   color: #222;
   background: white;
@@ -1605,7 +1624,7 @@ body.admin-dialog-open { overflow: hidden; }
 .admin-detail-section h3 {
   margin: 0 0 12px;
   padding-left: 10px;
-  border-left: 4px solid #FFD100;
+  border-left: 4px solid var(--yellow);
   color: #1B2A4A;
   font-size: 16px;
   line-height: 1.4;
@@ -1796,7 +1815,7 @@ body.admin-dialog-open { overflow: hidden; }
 .admin-pdf-replacement {
   padding: 16px;
   border: 1px solid #cdd4df;
-  border-left: 3px solid #FFD100;
+  border-left: 3px solid var(--yellow);
   border-radius: 4px;
   background: #fafbfc;
 }
@@ -1863,7 +1882,7 @@ body.admin-dialog-open { overflow: hidden; }
   margin: 0;
   padding: 16px;
   border: 1px solid #cdd4df;
-  border-left: 3px solid #FFD100;
+  border-left: 3px solid var(--yellow);
   border-radius: 4px;
   background: #fafbfc;
 }
