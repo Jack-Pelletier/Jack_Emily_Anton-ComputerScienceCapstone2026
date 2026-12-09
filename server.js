@@ -50,7 +50,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
   // Only these public files are served. The server, SQL, and .env stay private.
   app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'Home.html')));
   for (const file of ['Home.html', 'Projects.html', 'Upload.html', 'About.html', 'style.css', 'script.js', 'carousel.js', 'auth-ui.js',
-    'project-search.js', 'project-details.js', 'admin-dashboard.js']) {
+    'home-scroll.js', 'project-search.js', 'project-details.js', 'admin-dashboard.js']) {
     app.get(`/${file}`, (req, res) => res.sendFile(path.join(__dirname, file)));
   }
   app.get('/AdminDashboard.html', facultyAuth.loadFaculty, facultyAuth.requirePage,

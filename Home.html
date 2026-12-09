@@ -8,6 +8,7 @@
 
     <link rel="stylesheet" href="style.css" />
     <script src="/auth-ui.js" defer></script>
+    <script src="home-scroll.js" defer></script>
     <script src="carousel.js" defer></script>
   </head>
 
@@ -39,11 +40,12 @@
     <!-- MAIN CONTENT -->
     <main class="home-page">
       <!-- ARCHIVE INTRODUCTION -->
-      <section class="home-intro">
-        <div>
-          <h1>
-            Capstone Street: Merrimack College's Online Capstone Exposition for
-            Computer Science and Data Science Students
+      <section class="home-intro" aria-labelledby="homeHeading">
+        <div class="home-intro-copy">
+          <h1 id="homeHeading">
+            <span class="home-title">Capstone Street:</span>
+            Merrimack College's Online Capstone Exposition for Computer Science
+            and Data Science Students
           </h1>
           <p>
             Explore research, software, and design projects by Merrimack College
@@ -51,68 +53,80 @@
           </p>
         </div>
 
-        <a class="browse-projects-link" href="projects.html"
-          >Browse all projects <span aria-hidden="true">&rarr;</span></a
-        >
+        <div class="home-intro-links">
+          <a class="home-scroll-link" href="#featured-projects">
+            <span class="home-scroll-arrow" aria-hidden="true">&darr;</span>
+            Featured projects
+          </a>
+          <a class="browse-projects-link" href="projects.html"
+            >Browse all projects <span aria-hidden="true">&rarr;</span></a
+          >
+        </div>
       </section>
 
       <!-- FEATURED PROJECTS -->
-      <section class="project-abstracts" aria-labelledby="featuredHeading">
-        <img
-          src="images/cs-students.jpg"
-          alt="Three Merrimack students working together at a laptop in a classroom."
-          class="students-photo"
-          width="2560"
-          height="1707"
-        />
-
-        <div class="featured-panel">
+      <section class="home-featured" id="featured-projects" aria-labelledby="featuredHeading" tabindex="-1">
+        <div class="featured-heading-row">
           <h2 id="featuredHeading">Featured projects</h2>
+          <a class="featured-browse-link" href="Projects.html">
+            Browse all projects <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+        <div class="project-abstracts">
+          <img
+            src="images/cs-students.jpg"
+            alt="Three Merrimack students working together at a laptop in a classroom."
+            class="students-photo"
+            width="2560"
+            height="1707"
+          />
 
-          <div
-            class="abstract-container"
-            role="group"
-            aria-roledescription="carousel"
-            aria-labelledby="featuredHeading"
-            hidden
-          >
-            <!-- CURRENT PROJECT -->
-            <article class="abstract-box">
-              <h3 id="featuredTitle"></h3>
-              <p id="featuredAbstract"></p>
-              <a id="featuredLink" class="featured-action"
-                >View project <span aria-hidden="true">&rarr;</span></a
-              >
-            </article>
+          <div class="featured-panel">
+            <div
+              class="abstract-container"
+              role="group"
+              aria-roledescription="carousel"
+              aria-labelledby="featuredHeading"
+              hidden
+            >
+              <!-- CURRENT PROJECT -->
+              <article class="abstract-box">
+                <h3 id="featuredTitle"></h3>
+                <p id="featuredAbstract"></p>
+                <a id="featuredLink" class="featured-action"
+                  >View project <span aria-hidden="true">&rarr;</span></a
+                >
+              </article>
 
-            <!-- PROJECT NAVIGATION -->
-            <div class="carousel-controls" hidden>
-              <button
-                type="button"
-                class="carousel-prev"
-                aria-label="Previous project"
-              >
-                &larr;
-              </button>
-              <span
-                id="featuredPosition"
-                role="status"
-                aria-atomic="true"
-              ></span>
-              <button
-                type="button"
-                class="carousel-next"
-                aria-label="Next project"
-              >
-                &rarr;
-              </button>
+              <!-- PROJECT NAVIGATION -->
+              <div class="carousel-controls" hidden>
+                <button
+                  type="button"
+                  class="carousel-prev"
+                  aria-label="Previous project"
+                >
+                  &larr;
+                </button>
+                <span
+                  id="featuredPosition"
+                  role="status"
+                  aria-atomic="true"
+                ></span>
+                <button
+                  type="button"
+                  class="carousel-next"
+                  aria-label="Next project"
+                >
+                  &rarr;
+                </button>
+              </div>
             </div>
-          </div>
 
-          <p id="featuredStatus" role="status"></p>
-          <noscript
-            ><p>Enable JavaScript to see featured projects.</p></noscript
-          >
+            <p id="featuredStatus" role="status"></p>
+            <noscript
+              ><p>Enable JavaScript to see featured projects.</p></noscript
+            >
+          </div>
         </div>
       </section>
     </main>
