@@ -264,12 +264,15 @@ async function start() {
   if (![port, dbPort].every(value => Number.isInteger(value) && value > 0 && value <= 65535)) {
     throw new Error('PORT and DB_PORT must be numbers between 1 and 65535.');
   }
+  const dbTls = env.DB_TLS || 'false';
+  if (!['true', 'false'].includes(dbTls)) throw new Error('DB_TLS must be true or false.');
   const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
   const db = mysql.createPool({
     host: env.DB_HOST, port: dbPort, user: env.DB_USER, password: env.DB_PASSWORD || '',
-    database: env.DB_NAME, connectionLimit: 5, charset: 'utf8mb4'
+    database: env.DB_NAME, connectionLimit: 5, charset: 'utf8mb4',
+    ssl: dbTls === 'true' && { minVersion: 'TLSv1.2', rejectUnauthorized: true, verifyIdentity: true }
   });
   try {
     await checkDatabaseSchema(db);

@@ -1,0 +1,21 @@
+[Unit]
+Description=Capstone Street
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# Fill in all four blank fields on the department server before enabling this unit.
+User=
+WorkingDirectory=
+Environment=NODE_ENV=production
+EnvironmentFile=
+# Use the absolute path to Node followed by server.js.
+ExecStart=
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=30s
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
