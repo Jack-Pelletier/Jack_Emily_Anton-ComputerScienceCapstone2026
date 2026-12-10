@@ -55,7 +55,6 @@ h1, h2, h3, h4,
 }
 
 /* Use the complementary serif for the site name and student project titles. */
-.site-name,
 .home-title,
 .abstract-box h3,
 .project-card h2,
@@ -99,34 +98,29 @@ footer {
   flex-wrap: wrap;
   gap: 12px 32px;
   padding-inline: max(var(--gutter), calc((100% - var(--page-width)) / 2));
+  background: var(--navy);
+  color: white;
 }
 
 header {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--paper);
-  border-top: 5px solid var(--navy);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 4px solid var(--yellow);
   padding-block: 12px;
 }
 
-.site-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--navy);
-  text-decoration: none;
-  font-size: clamp(20px, 2.5vw, 28px);
-  line-height: 1.15;
+header a:focus-visible,
+header button:focus-visible,
+footer a:focus-visible {
+  outline-color: var(--yellow);
 }
 
-.logo {
+.college-home-link img,
+.merrimack-logo-img {
   display: block;
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+  width: clamp(176px, 20vw, 218px);
+  height: auto;
 }
 
 header nav,
@@ -144,17 +138,17 @@ footer nav a {
   display: inline-flex;
   align-items: center;
   min-height: 42px;
-  color: var(--navy);
+  color: inherit;
   font-family: inherit;
   font-weight: normal;
   text-decoration: none;
+  text-decoration-color: var(--yellow);
+  text-decoration-thickness: 3px;
 }
 
 header nav a,
 .nav-button {
   font-size: 1.0625rem;
-  text-decoration-color: var(--yellow);
-  text-decoration-thickness: 3px;
 }
 
 .nav-button {
@@ -465,11 +459,6 @@ html:has(.home-page) {
     gap: 2px 22px;
   }
 
-  .logo {
-    width: 42px;
-    height: 42px;
-  }
-
   .home-intro-copy {
     padding-block: clamp(1.75rem, 4svh, 3rem);
   }
@@ -660,15 +649,8 @@ html:has(.home-page) {
 
 /* College branding and footer navigation */
 footer {
-  border-top: 1px solid var(--rule);
+  border-top: 4px solid var(--yellow);
   padding-block: 16px;
-}
-
-.merrimack-logo-img {
-  display: block;
-  width: 168px;
-  height: auto;
-  mix-blend-mode: multiply;
 }
 
 footer nav a {
