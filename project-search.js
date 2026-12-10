@@ -33,6 +33,14 @@ function projectCard(project) {
     ? excerpt.slice(0, 200).replace(/\s+\S*$/, '') + '…'
     : excerpt;
   summary.append(title);
+  if (project.Keywords) {
+    const keywords = document.createElement('p');
+    keywords.className = 'project-keywords';
+    const label = document.createElement('strong');
+    label.textContent = 'Keywords: ';
+    keywords.append(label, project.Keywords);
+    summary.append(keywords);
+  }
   if (excerpt) summary.append(preview);
 
   const details = document.createElement('button');
