@@ -182,7 +182,7 @@ header nav a[aria-current="page"] {
 
 .home-intro {
   padding-block: clamp(12px, 1.5vw, 20px);
-  border-block: 4px solid var(--yellow);
+  border-bottom: 4px solid var(--yellow);
   margin-block-end: 8px;
 }
 
@@ -201,13 +201,6 @@ header nav a[aria-current="page"] {
   font-size: clamp(1.125rem, 1.8vw, 1.5rem);
   line-height: 1.3;
   text-wrap: balance;
-}
-
-.home-description {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.4;
 }
 
 .featured-action {
