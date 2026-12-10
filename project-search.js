@@ -38,24 +38,15 @@ function projectCard(project) {
   const details = document.createElement('button');
   details.type = 'button';
   details.className = 'project-details-button';
-  details.textContent = 'Project details';
+  details.textContent = 'View project';
+  details.setAttribute('aria-label', 'View project: ' + title.textContent);
   details.setAttribute('aria-haspopup', 'dialog');
   details.setAttribute('aria-controls', 'projectDetails');
   details.addEventListener('click', () => openProjectDetails(project));
   summary.append(details);
   card.append(summary);
 
-  if (project.PDFID) {
-    const link = projectPdfLink(project);
-    const thumbnail = document.createElement('img');
-    thumbnail.alt = '';
-    thumbnail.loading = 'lazy';
-    thumbnail.decoding = 'async';
-    thumbnail.addEventListener('error', () => thumbnail.remove(), { once: true });
-    thumbnail.src = link.getAttribute('href') + '/preview';
-    link.append(thumbnail);
-    card.append(link);
-  }
+  if (project.PDFID) card.append(projectPdfLink(project));
   return card;
 }
 

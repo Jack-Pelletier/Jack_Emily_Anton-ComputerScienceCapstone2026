@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css" />
     <script src="/auth-ui.js" defer></script>
     <script src="home-scroll.js" defer></script>
-    <script src="carousel.js" defer></script>
+    <script type="module" src="carousel.js"></script>
   </head>
 
   <body>
@@ -93,9 +93,10 @@
               <article class="abstract-box">
                 <h3 id="featuredTitle"></h3>
                 <p id="featuredAbstract"></p>
-                <a id="featuredLink" class="featured-action"
-                  >View project <span aria-hidden="true">&rarr;</span></a
-                >
+                <button type="button" id="featuredProjectButton" class="featured-action"
+                  aria-haspopup="dialog" aria-controls="projectDetails">
+                  View project <span aria-hidden="true">&rarr;</span>
+                </button>
               </article>
 
               <!-- PROJECT NAVIGATION -->

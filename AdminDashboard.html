@@ -41,25 +41,23 @@
 
   <!-- MAIN CONTENT -->
   <main class="admin-dashboard" aria-label="Admin Dashboard" data-admin-page>
-    <div class="admin-intro">
-      <h1>Admin Dashboard</h1>
-    </div>
+    <h1 class="admin-title">Admin Dashboard</h1>
 
     <p id="dashboardStatus" class="admin-status" role="status" aria-live="polite"></p>
 
     <div class="admin-grid">
       <section class="admin-panel admin-users" aria-labelledby="usersHeading">
         <div class="admin-panel-heading">
-          <h2 id="usersHeading">User Management</h2>
+          <h2 id="usersHeading">Faculty access</h2>
         </div>
-        <p class="admin-panel-note">Add and manage faculty administrators.</p>
+        <p class="admin-panel-note">Faculty administrators can review submissions and manage the collection.</p>
 
-        <form id="addUserForm" class="admin-add-user" novalidate>
+        <form id="addUserForm" novalidate>
           <label class="admin-field-label" for="facultyEmail">Add faculty by email</label>
-          <div class="admin-input-row">
-            <input id="facultyEmail" class="admin-input" type="email" maxlength="100"
-                   placeholder="faculty@merrimack.edu" autocomplete="email" aria-describedby="userActionStatus" required>
-            <button class="admin-button" type="submit" disabled>Add</button>
+          <div class="search-container">
+            <input id="facultyEmail" type="email" maxlength="100" required
+                   placeholder="faculty@merrimack.edu" autocomplete="email" aria-describedby="userActionStatus">
+            <button type="submit" disabled>Add</button>
           </div>
           <p id="userActionStatus" class="admin-status" role="status" aria-live="polite"></p>
         </form>
@@ -68,21 +66,21 @@
         <input id="userSearch" class="admin-input" type="search" placeholder="Search by email…">
         <p id="usersStatus" class="admin-status" role="status" aria-live="polite">Loading faculty users…</p>
         <ul id="userList" class="admin-user-list" aria-label="Faculty administrators" aria-busy="true"></ul>
-        <p class="admin-panel-footnote">Faculty users have administrator access. Your own account cannot be deleted.</p>
+        <p class="admin-panel-footnote">You can only remove other faculty accounts.</p>
       </section>
 
       <section class="admin-panel admin-projects" aria-labelledby="projectsHeading">
         <div class="admin-panel-heading">
-          <h2 id="projectsHeading">Projects</h2>
+          <h2 id="projectsHeading">Approved projects</h2>
           <span id="projectCount" class="admin-count" aria-label="Project count">—</span>
         </div>
-        <p class="admin-panel-note">Browse approved projects and manage their visibility.</p>
-        <form id="adminProjectSearchForm" class="admin-search-form" role="search">
+        <p class="admin-panel-note">Edit project details and choose which projects appear publicly.</p>
+        <form id="adminProjectSearchForm" role="search">
           <label class="admin-field-label" for="adminProjectSearch">Search projects</label>
-          <div class="admin-input-row">
-            <input id="adminProjectSearch" class="admin-input" type="search" maxlength="200"
+          <div class="search-container">
+            <input id="adminProjectSearch" type="search" maxlength="200"
                    placeholder="Search title, industry, or keyword…">
-            <button class="admin-button" type="submit">Search</button>
+            <button type="submit">Search</button>
           </div>
         </form>
         <p id="adminProjectsStatus" class="admin-status" role="status" aria-live="polite">Loading projects…</p>
@@ -92,23 +90,22 @@
 
       <section class="admin-panel admin-requests" aria-labelledby="requestsHeading">
         <div class="admin-panel-heading">
-          <h2 id="requestsHeading">Pending Requests</h2>
+          <h2 id="requestsHeading">Pending requests</h2>
           <span id="requestCount" class="admin-count" aria-label="Pending request count">—</span>
         </div>
-        <p class="admin-panel-note">Select a submission to review its details.</p>
+        <p class="admin-panel-note">Review each submission before publishing it to the collection.</p>
         <p id="requestsStatus" class="admin-status" role="status" aria-live="polite">Loading requests…</p>
         <ul id="requestList" class="admin-request-list" aria-label="Pending project requests" aria-busy="true"></ul>
-        <p class="admin-panel-footnote">Accepted projects appear publicly.</p>
       </section>
     </div>
     <noscript><p class="status-error">Enable JavaScript to manage users and review projects.</p></noscript>
   </main>
 
-  <dialog id="requestDialog" class="admin-dialog" aria-labelledby="requestTitle">
+  <dialog id="requestDialog" class="admin-dialog project-dialog" aria-labelledby="requestTitle">
     <div class="admin-dialog-heading">
       <p id="requestEyebrow" class="admin-eyebrow">Pending request</p>
       <h2 id="requestTitle" tabindex="-1">Project details</h2>
-      <button id="closeRequest" class="admin-dialog-close" type="button" aria-label="Close project details">&times;</button>
+      <button id="closeRequest" class="admin-dialog-close project-dialog-close" type="button" aria-label="Close project details">&times;</button>
     </div>
     <div class="admin-dialog-content">
       <p id="requestStatus" class="admin-status" role="status" aria-live="polite"></p>
@@ -180,12 +177,12 @@
     </div>
   </dialog>
 
-  <dialog id="deleteUserDialog" class="admin-dialog admin-confirm-dialog" aria-labelledby="deleteUserTitle"
+  <dialog id="deleteUserDialog" class="admin-dialog project-dialog admin-confirm-dialog" aria-labelledby="deleteUserTitle"
           aria-describedby="deleteUserMessage">
     <div class="admin-dialog-heading">
-      <p class="admin-eyebrow">User management</p>
+      <p class="admin-eyebrow">Faculty access</p>
       <h2 id="deleteUserTitle">Delete faculty user?</h2>
-      <button id="closeDeleteUser" class="admin-dialog-close" type="button" aria-label="Cancel user deletion">&times;</button>
+      <button id="closeDeleteUser" class="admin-dialog-close project-dialog-close" type="button" aria-label="Cancel user deletion">&times;</button>
     </div>
     <div class="admin-dialog-content">
       <p id="deleteUserMessage"></p>

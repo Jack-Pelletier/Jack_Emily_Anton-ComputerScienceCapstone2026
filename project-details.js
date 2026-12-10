@@ -1,26 +1,34 @@
 const detailsDialog = document.createElement('dialog');
 detailsDialog.id = 'projectDetails';
-detailsDialog.className = 'project-dialog';
+detailsDialog.className = 'project-dialog project-detail-card';
 detailsDialog.setAttribute('aria-labelledby', 'projectDetailsTitle');
 detailsDialog.innerHTML = `
-  <div class="project-dialog-heading">
+  <form class="project-detail-close" method="dialog">
+    <button class="project-dialog-close" type="submit" aria-label="Close project details" autofocus>&times;</button>
+  </form>
+  <div class="project-dialog-media"></div>
+  <section class="project-dialog-reading" aria-labelledby="projectDetailsTitle" tabindex="0">
     <h2 id="projectDetailsTitle"></h2>
-    <form method="dialog">
-      <button class="project-dialog-close" type="submit" aria-label="Close project details" autofocus>&times;</button>
-    </form>
-  </div>
-  <div id="projectDetailsContent" class="project-dialog-content"></div>
+    <div class="project-dialog-content"></div>
+  </section>
 `;
 document.querySelector('main').append(detailsDialog);
 const detailsTitle = detailsDialog.querySelector('h2');
 const detailsContent = detailsDialog.querySelector('.project-dialog-content');
+const detailsMedia = detailsDialog.querySelector('.project-dialog-media');
+const detailsReading = detailsDialog.querySelector('.project-dialog-reading');
 
 function projectTeam(people) {
   const list = document.createElement('ul');
   list.className = 'project-team';
   for (const person of people) {
     const line = document.createElement('li');
-    for (const value of [person.name, person.email, person.phone].filter(Boolean)) {
+    if (person.name) {
+      const name = document.createElement('strong');
+      name.textContent = person.name;
+      line.append(name);
+    }
+    for (const value of [person.email, person.phone].filter(Boolean)) {
       const field = document.createElement('span');
       field.textContent = value;
       line.append(field);
@@ -43,20 +51,30 @@ export function projectPdfLink(project) {
   const link = document.createElement('a');
   link.className = 'project-pdf';
   link.href = '/api/projects/' + encodeURIComponent(project.ProjectID) + '/pdf';
-  link.textContent = 'View PDF';
   link.setAttribute('aria-label', 'View PDF for ' + (project.ProjectName || 'Untitled project') + ' (opens in a new tab)');
   link.target = '_blank';
   link.rel = 'noopener';
+
+  const label = document.createElement('span');
+  label.textContent = 'View PDF';
+  const thumbnail = document.createElement('img');
+  thumbnail.alt = '';
+  thumbnail.loading = 'lazy';
+  thumbnail.decoding = 'async';
+  thumbnail.addEventListener('error', () => thumbnail.remove(), { once: true });
+  thumbnail.src = link.getAttribute('href') + '/preview';
+  link.append(thumbnail, label);
   return link;
 }
 
 export function openProjectDetails(project) {
   detailsTitle.textContent = project.ProjectName || 'Untitled project';
+  detailsMedia.replaceChildren(project.PDFID ? projectPdfLink(project) : 'No PDF available.');
   detailsContent.replaceChildren();
   for (const [label, value] of [
     ['Industry', project.Industry],
-    ['Abstract', project.ProjectDescription],
-    ['Keywords', project.Keywords]
+    ['Keywords', project.Keywords],
+    ['Abstract', project.ProjectDescription]
   ]) {
     if (!value) continue;
     const heading = document.createElement('h3');
@@ -67,10 +85,9 @@ export function openProjectDetails(project) {
   }
   if (project.Team?.length) {
     const heading = document.createElement('h3');
-    heading.textContent = 'Project team';
+    heading.textContent = 'Student information';
     detailsContent.append(heading, projectTeam(project.Team));
   }
-  if (project.PDFID) detailsContent.append(projectPdfLink(project));
   if (!detailsDialog.open) detailsDialog.showModal();
-  detailsContent.scrollTop = 0;
+  detailsReading.scrollTop = 0;
 }

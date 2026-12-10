@@ -1,3 +1,5 @@
+import { openProjectDetails } from './project-details.js';
+
 (function () {
   const gallery = document.querySelector('.abstract-container');
   if (!gallery) return;
@@ -5,7 +7,7 @@
   const status = document.getElementById('featuredStatus');
   const title = document.getElementById('featuredTitle');
   const description = document.getElementById('featuredAbstract');
-  const link = document.getElementById('featuredLink');
+  const details = document.getElementById('featuredProjectButton');
   const controls = gallery.querySelector('.carousel-controls');
   const position = document.getElementById('featuredPosition');
   let projects = [];
@@ -15,8 +17,7 @@
     const project = projects[current];
     title.textContent = project.ProjectName;
     description.textContent = project.ProjectDescription;
-    link.href = '/Projects.html#project-' + encodeURIComponent(project.ProjectID);
-    link.setAttribute('aria-label', 'View project: ' + project.ProjectName);
+    details.setAttribute('aria-label', 'View project: ' + project.ProjectName);
     position.textContent = (current + 1) + ' of ' + projects.length;
   }
 
@@ -25,6 +26,7 @@
     showProject();
   }
 
+  details.addEventListener('click', () => openProjectDetails(projects[current]));
   gallery.querySelector('.carousel-prev').addEventListener('click', () => move(-1));
   gallery.querySelector('.carousel-next').addEventListener('click', () => move(1));
 
