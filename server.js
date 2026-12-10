@@ -26,7 +26,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'"],
-        imgSrc: ["'self'"], connectSrc: ["'self'"], formAction: ["'self'"],
+        imgSrc: ["'self'"], fontSrc: ["'self'"], connectSrc: ["'self'"], formAction: ["'self'"],
         frameAncestors: ["'none'"], objectSrc: ["'none'"], baseUri: ["'none'"],
         upgradeInsecureRequests: auth?.publicOrigin?.startsWith('https:') ? [] : null
       }
@@ -56,6 +56,7 @@ function createApp({ db, storage, bucket = 'project-pdfs', auth = null, trustPro
   app.get('/AdminDashboard.html', facultyAuth.loadFaculty, facultyAuth.requirePage,
     (req, res) => res.sendFile(path.join(__dirname, 'AdminDashboard.html')));
   app.use('/images', express.static(path.join(__dirname, 'Images')));
+  app.use('/fonts', express.static(path.join(__dirname, 'fonts')));
 
   const upload = multer({
     storage: multer.memoryStorage(),
